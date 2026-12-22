@@ -60,10 +60,10 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 <main><div class="wrap">
 
 <h2>The short version</h2>
-<p class="big">You get four things ready. Then you do three steps. Claude does everything else and asks you questions as it goes.</p>
+<p class="big">You get five things ready. Then you do three steps. Claude does everything else and asks you questions as it goes.</p>
 <p>It takes about two hours the first time. You can stop and come back whenever you like.</p>
 
-<h2 id="ready">First, get four things ready</h2>
+<h2 id="ready">First, get five things ready</h2>
 
 <div class="step"><div class="n">Thing 1</div>
   <h3>Claude, on your computer</h3>
@@ -84,6 +84,18 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 </div>
 
 <div class="step"><div class="n">Thing 3</div>
+  <h3>Node</h3>
+  <div class="what"><b>What is it?</b>Node is a free program that runs the kit. You never open it or look at it. It just needs to be on your computer, like batteries in a toy.</div>
+  <ol>
+    <li>Go to <a href="https://nodejs.org">nodejs.org</a>.</li>
+    <li>Press the download button. If it asks, pick the one for your computer (Mac or Windows).</li>
+    <li>Open the file it downloads. Keep pressing <b>Continue</b> or <b>Next</b> until it says it's finished. It might ask for your computer password. That's normal.</li>
+    <li>If Claude was open, close it completely and open it again. Otherwise Claude won't know Node is there.</li>
+  </ol>
+  <p style="margin-top:10px">Not sure if you already have it? Skip this. Claude checks, and tells you if it's missing.</p>
+</div>
+
+<div class="step"><div class="n">Thing 4</div>
   <h3>Your logo and about six photos</h3>
   <p>Find these on your computer and put them all in one place, like your Desktop, so you can grab them later:</p>
   <ul>
@@ -97,7 +109,7 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
   <p style="margin-top:10px">Tall photos (taken with the phone held upright) look best. Don't worry about sizes or file names. Claude sorts that out.</p>
 </div>
 
-<div class="step"><div class="n">Thing 4</div>
+<div class="step"><div class="n">Thing 5</div>
   <h3>A way for Claude to see who came to what</h3>
   <p>The film is made from your bookings: who turned up, when, and to which class. Claude needs to read that.</p>
   <p style="margin-top:14px"><b>If you use TeamUp (GoTeamUp):</b> you make a key.</p>
@@ -115,30 +127,20 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 <h2 id="steps">Now the three steps</h2>
 
 <div class="step"><div class="n">Step 1</div>
-  <h3>Get the kit</h3>
-  <div class="what"><b>What is the kit?</b>A folder with the film in it, ready for your gym's name and numbers to go in. Claude fetches it for you.</div>
+  <h3>Paste one line into Claude</h3>
+  <div class="what"><b>What does this do?</b>It tells Claude to fetch the kit (a folder with the film in it) and start setting it up for your gym. You only do this once.</div>
   <ol>
     <li>Open the <b>Claude</b> app.</li>
     <li>Near the top left, click the word <b>Code</b>.</li>
     <li>If it asks you to pick a folder, pick <b>Documents</b>.</li>
-    <li>Press <b>Copy</b> on the black box below. Click in the box where you type to Claude. Paste it in (<b>Cmd + V</b> on a Mac, <b>Ctrl + V</b> on Windows). Press <b>Enter</b>.</li>
+    <li>Press <b>Copy</b> on the black box below.</li>
+    <li>Click in the box where you type to Claude. Paste it in (<b>Cmd + V</b> on a Mac, <b>Ctrl + V</b> on Windows). Press <b>Enter</b>.</li>
   </ol>
-  <div class="prompt"><span id="p1">Download the Gym Wrapped kit from https://github.com/awowen10-del/gym-wrapped-kit into a new folder called gym-wrapped in my Documents folder. Then tell me when it's there.</span><button class="copy" data-for="p1">Copy</button></div>
-  <p style="margin-top:12px">Claude might ask "Can I do this?" Press <b>Allow</b>. Wait until it says the folder is there. It takes about a minute.</p>
+  <div class="prompt"><span id="p1">Download https://github.com/awowen10-del/gym-wrapped-kit/archive/refs/heads/main.zip and unzip it into a new folder called gym-wrapped in my Documents folder. Then read the CLAUDE.md file inside it and take me through setting up Gym Wrapped for my gym, one step at a time.</span><button class="copy" data-for="p1">Copy</button></div>
+  <p style="margin-top:12px">Claude might ask "Can I do this?" Press <b>Allow</b>. After about a minute it starts talking you through it. First it shows you a pretend film, so you can see what your members will get.</p>
 </div>
 
 <div class="step"><div class="n">Step 2</div>
-  <h3>Start it</h3>
-  <ol>
-    <li>Still in the <b>Code</b> part of Claude, start a <b>new chat</b> (the button says "New session").</li>
-    <li>It asks which folder to use. Choose <b>Documents</b>, then <b>gym-wrapped</b>.</li>
-    <li>Type the words in the black box below, exactly as they are, with the slash at the front. Press <b>Enter</b>.</li>
-  </ol>
-  <div class="prompt"><span id="p2">/gym-wrapped</span><button class="copy" data-for="p2">Copy</button></div>
-  <p style="margin-top:12px">Claude takes it from here. First it shows you a pretend film, so you can see what your members will get.</p>
-</div>
-
-<div class="step"><div class="n">Step 3</div>
   <h3>Answer its questions</h3>
   <p>Claude asks you one thing at a time. Just answer like you're texting. If you don't understand a question, say so, and it will explain. It will ask for:</p>
   <ul>
@@ -151,16 +153,18 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
   <p style="margin-top:12px">Whenever Claude asks "Can I do this?", read what it says and press <b>Allow</b> if you're happy.</p>
 </div>
 
-<h2>Near the end: putting the films online</h2>
-<div class="what"><b>What is Netlify?</b>The films need somewhere to live on the internet, so your members can open them. Netlify is a company that does that. It's free for this.</div>
-<p style="margin-top:14px">Claude tells you when it's time. Then you do this:</p>
-<ol>
-  <li>Go to <b>netlify.com</b> and click <b>Sign up</b>.</li>
-  <li>Choose <b>Sign up with email</b>. They send you an email. Click the link in it.</li>
-  <li>Pick the <b>Free</b> plan. If it asks for a team name, type your gym's name.</li>
-  <li>Stop there. Go back to Claude and tell it you've signed up.</li>
-  <li>Claude opens a Netlify page with a button that says <b>Authorize</b>. Press it. That lets Claude put the films up for you.</li>
-</ol>
+<div class="step"><div class="n">Step 3</div>
+  <h3>Put the films online</h3>
+  <div class="what"><b>What is Netlify?</b>The films need somewhere to live on the internet, so your members can open them. Netlify is a company that does that. It's free for this.</div>
+  <p style="margin-top:14px">Claude tells you when it's time. Then you do this:</p>
+  <ol>
+    <li>Go to <b>netlify.com</b> and click <b>Sign up</b>.</li>
+    <li>Choose <b>Sign up with email</b>. They send you an email. Click the link in it.</li>
+    <li>Pick the <b>Free</b> plan. If it asks for a team name, type your gym's name.</li>
+    <li>Stop there. Go back to Claude and tell it you've signed up.</li>
+    <li>Claude opens a Netlify page with a button that says <b>Authorize</b>. Press it. That lets Claude put the films up for you.</li>
+  </ol>
+</div>
 
 <h2>Then check it on your own phone</h2>
 <p>Claude gives you a link. Send it to yourself and open it on your phone.</p>
@@ -211,7 +215,7 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 
 <div class="step">
   <h3>Can I stop and carry on tomorrow?</h3>
-  <p>Yes. Open Claude, click <b>Code</b>, choose the <b>gym-wrapped</b> folder, and type <code>/gym-wrapped</code> again. It carries on from where you stopped.</p>
+  <p>Yes. Open Claude and click <b>Code</b>. Start a new chat (the button says "New session") and choose <b>Documents</b>, then <b>gym-wrapped</b>. Type <code>/gym-wrapped</code> and press Enter. It carries on from where you stopped.</p>
 </div>
 
 <footer>The kit lives here: <a href="https://github.com/awowen10-del/gym-wrapped-kit">github.com/awowen10-del/gym-wrapped-kit</a></footer>
