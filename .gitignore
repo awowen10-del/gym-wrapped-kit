@@ -6,6 +6,7 @@ private/
 
 # the gym's own data, photos and built films stay off GitHub
 data/*.csv
+data/teamup.json
 !data/sample-*.csv
 photos/*
 !photos/PUT-PHOTOS-HERE.txt

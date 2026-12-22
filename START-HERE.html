@@ -71,13 +71,14 @@ code { font: 500 .92em ui-monospace, Menlo, Consolas, monospace; background: rgb
 
 <div class="step"><div class="n">Step 2</div>
   <h3>Answer its questions</h3>
-  <p>Claude shows you a sample film first, with made-up members. Then it asks for:</p>
-  <ul>
-    <li><b>Your gym's details.</b> Name, town, Instagram, brand colour, what your classes are called, who signs the credits.</li>
-    <li><b>Your logo and photos.</b> Drop them in the <code>photos</code> folder inside gym-wrapped. Any file names. Claude picks which goes where.</li>
+  <p>Claude shows you a sample film first, with made-up members. Then, in this order:</p>
+  <ol>
     <li><b>Your sessions.</b> On TeamUp, you make one read-only token in your dashboard (Settings, Integrations, API Integration) and paste it into a file Claude opens for you. On anything else, you export this year's attended sessions.</li>
+    <li><b>"Is this right?"</b> Claude reads your gym's name and class names from your bookings and shows you what it found. You say yes or fix it.</li>
+    <li><b>What it can't know.</b> Town, Instagram, brand colour, who signs the credits.</li>
+    <li><b>Your logo and photos.</b> Drop them in the <code>photos</code> folder inside gym-wrapped. Any file names. Claude picks which goes where.</li>
     <li><b>Three members you know well.</b> Claude checks their numbers with you. Do this properly. It's the check that everything is right.</li>
-  </ul>
+  </ol>
 </div>
 
 <div class="step"><div class="n">Step 3</div>

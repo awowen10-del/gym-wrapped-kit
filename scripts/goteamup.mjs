@@ -12,7 +12,7 @@
                    "currentMembersOnly": true keeps only people whose TeamUp membership is live today. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, norm, settings } from './lib.mjs';
+import { ROOT, norm, settings, namesSummary, printNames } from './lib.mjs';
 
 const envFile = path.join(ROOT, '.env');
 const env = fs.existsSync(envFile) ? Object.fromEntries(fs.readFileSync(envFile, 'utf8').split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.split('=')[0], l.slice(l.indexOf('=') + 1).trim()])) : {};
@@ -21,7 +21,7 @@ if (!env.TEAMUP_TOKEN) { console.error('No TEAMUP_TOKEN. Copy .env.example to .e
 const S = settings(); const year = Number(S.year); const zone = S.timezone || 'Europe/London';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const API = 'https://goteamup.com/api/v2/';
-let provider = env.TEAMUP_PROVIDER_ID || null;
+let provider = env.TEAMUP_PROVIDER_ID || null, business = null;
 async function tu(p) {                                          // kept well under TeamUp's 250 calls a minute
   for (let i = 0; i < 6; i++) {
     await sleep(260);
@@ -40,8 +40,9 @@ async function all(p) { const out = []; let url = p; while (url) { const j = awa
 if (!provider) {
   const ps = (await tu('providers?page_size=10')).results || [];
   if (ps.length !== 1) { console.error(ps.length ? 'This token covers more than one location. Add TEAMUP_PROVIDER_ID=<the one you want> to .env. Locations: ' + ps.map((x) => `${x.id} ${x.name}`).join(', ') : 'TeamUp returned no business for this token.'); process.exit(1); }
-  provider = ps[0].id; console.log('TeamUp business:', ps[0].name);
-}
+  provider = ps[0].id; business = ps[0];
+} else { try { business = await tu('providers/' + provider); } catch { business = null; } }
+if (business) console.log('TeamUp business:', business.name);
 
 /* the gym's own clock, from TeamUp's UTC time */
 const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -85,4 +86,9 @@ fs.writeFileSync(path.join(ROOT, 'data', 'sessions.csv'), rows.join('\n') + '\n'
 fs.writeFileSync(path.join(ROOT, 'data', 'members.csv'), 'member_id,member,email,joined\n' + Object.entries(people).map(([id, p]) => ['tu' + id, p.name, p.email, joined[id] || ''].map(cell).join(',')).join('\n') + '\n');
 console.log(`Wrote data/sessions.csv (${rows.length - 1} sessions, ${Object.keys(people).length} people) and data/members.csv.`);
 if (currentOnly && dropped) console.log(`${dropped} sessions left out: the person has no live TeamUp membership today. To include everyone who trained this year, set "currentMembersOnly": false in settings.json.`);
-console.log('Next: node scripts/import.mjs');
+/* what TeamUp says about the gym itself, so the owner can be asked "is this right?" instead of typing it all */
+const sum = namesSummary();
+fs.writeFileSync(path.join(ROOT, 'data', 'teamup.json'), JSON.stringify({ gym: business ? business.name : null, logoUrl: business && business.logo ? business.logo.url || null : null, country: business ? business.country || null : null,
+  classes: sum ? sum.classes : [], coaches: sum ? sum.coaches : [] }, null, 1));
+printNames(sum);
+console.log('\nSaved data/teamup.json (gym name, logo address, class and coach names). Suggest settings from it, then: node scripts/import.mjs');

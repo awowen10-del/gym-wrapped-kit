@@ -51,3 +51,19 @@ export function firstCode() {
   if (!f) throw new Error('No films built yet. Run: node scripts/import.mjs && node scripts/build.mjs');
   return f.replace('.json', '');
 }
+
+/* What the bookings call things: class names and coach names with how often each appears.
+   Used to suggest "classes", "notTraining" and "coachNames" for settings.json, so the owner only has to say yes or fix it. */
+export function namesSummary(file = path.join(ROOT, 'data', 'sessions.csv')) {
+  if (!fs.existsSync(file)) return null;
+  const count = (rows, k) => Object.entries(rows.reduce((a, r) => { const v = (r[k] || '').trim() || '(blank)'; a[v] = (a[v] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
+  const rows = readCsv(file);
+  return { sessions: rows.length, classes: count(rows, 'class'), coaches: count(rows, 'coach') };
+}
+export function printNames(sum) {
+  if (!sum) { console.log('No data/sessions.csv yet.'); return; }
+  console.log(`\nClass names in the bookings (${sum.classes.length}), most used first:`);
+  for (const [k, v] of sum.classes.slice(0, 60)) console.log(`  ${String(v).padStart(6)}  ${k}`);
+  console.log(`\nCoaches (${sum.coaches.length}):`);
+  for (const [k, v] of sum.coaches.slice(0, 30)) console.log(`  ${String(v).padStart(6)}  ${k}`);
+}

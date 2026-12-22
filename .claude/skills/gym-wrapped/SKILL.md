@@ -9,7 +9,7 @@ You are helping a gym owner make a personal "year in numbers" film for every mem
 
 The owner is not a developer. Talk in plain English. One step at a time: give a step, wait for them, then the next. Never hand them a list of jobs. Read `CLAUDE.md` in the kit folder first: its rules come before anything here.
 
-If `settings.json` still says "Example Strength Club", this is a first run: start at step 1. Otherwise ask what they want to do (see step 10) and pick up from there.
+If `settings.json` still says "Example Strength Club", this is a first run: start at step 1. Otherwise ask what they want to do (see step 11) and pick up from there.
 
 ## What's in the folder
 | Path | What it is |
@@ -18,6 +18,7 @@ If `settings.json` still says "Example Strength Club", this is a first run: star
 | `photos/` | Where the owner drops their own photos and logo, any file names |
 | `data/` | Their session data goes here. `sample-*.csv` is made-up data to try first |
 | `scripts/goteamup.mjs` | For gyms on TeamUp: reads the year's attended sessions with an API token |
+| `scripts/names.mjs` | Lists the class and coach names in the session data, to suggest settings from |
 | `scripts/import.mjs` | Session data → `private/members.json`. The column list is at the top of the file |
 | `scripts/build.mjs` | Makes one small file per member in `site/w/` and the list of links in `private/links.csv` |
 | `scripts/render.mjs` | Makes each member's share card picture in `site/c/` |
@@ -36,28 +37,48 @@ Do this before anything else, and tell the owner what you're checking in one lin
 - Then run `npm install` in the kit folder. Tell them it's fetching one small tool and takes under a minute.
 
 ### 2. Show them the sample first
-Run `npm run sample`, then start the preview (`npm run preview`) and open `http://localhost:8787/<code>` using any file name in `site/w/` (not `gym.json`) as the code. Let them swipe through it. It uses made-up members. Tell them the sample shows every scene, including steps, food and personal bests, and that those three only appear in their own films if they do the optional step 6. Everything else comes from their booking system alone.
+Run `npm run sample`, then start the preview (`npm run preview`) and open `http://localhost:8787/<code>` using any file name in `site/w/` (not `gym.json`) as the code. Let them swipe through it. It uses made-up members. Tell them the sample shows every scene, including steps, food and personal bests, and that those three only appear in their own films if they do the optional step 7. Everything else comes from their booking system alone.
 
-### 3. Fill in `settings.json` with them
-Ask one question at a time. Don't show them the file.
-- `gym`, `town`, `year`, `instagram` (with the @).
-- `accent`: one bright colour as a hex code. It must be bright (one scene fills the screen with it, with black text on top). If their brand colour is dark, suggest a brighter version and show them.
-- `thanksFrom`: the sign-off in the credits, e.g. "From Sam, Jo and the whole team."
-- `teamCaption`: caption under the team photo.
+### 3. Connect their bookings
+Do this before asking about the gym. The bookings already hold the gym's name and class names, so the owner only has to say "yes" or fix them.
+
+Ask which booking system they use.
+
+**TeamUp (goteamup.com).** They only need one thing: an M2M token.
+1. In their TeamUp business dashboard they go to Settings, then Integrations, then API Integration, and make an M2M token set to **read-only**. TeamUp's help guide with pictures: https://support.goteamup.com/en/articles/14819895-creating-a-machine-to-machine-m2m-token
+2. Copy `.env.example` to `.env` and open it for them. They paste the token after `TEAMUP_TOKEN=` and save. Ask them to put it in the file, not in the chat.
+3. Run `node scripts/goteamup.mjs`. It only reads. It takes two or three minutes. It writes `data/sessions.csv`, `data/members.csv` and `data/teamup.json` (the gym's name, the address of their logo, and every class and coach name with how often it appears).
+
+**Any other system.** Get an export of every session each member **attended** this year (not booked, not cancelled, not no-shows). Save it in `data/`. Write a small converter script (for example `scripts/convert-export.mjs`) that turns it into `data/sessions.csv` with the columns listed at the top of `scripts/import.mjs`. Don't edit their export by hand, so it can be re-run with a fresh export later. Times must be the gym's own clock time. `data/members.csv` (member, email, joined) is optional and powers the "member since" scene. If the system has an API they would rather connect, that works too: put any key in `.env`, never in a script. Then run `node scripts/names.mjs` to list the class and coach names.
+
+### 4. Fill in `settings.json` with them
+Don't show them the file. **Suggest first, ask second.** Anything you can read from their bookings, put to them as a yes-or-no. Only ask open questions for what you can't know. One thing at a time.
+
+**Say what you found and ask "is that right?":**
+- `gym`: from `data/teamup.json`. "I've got you as <name>. Is that how you want it on screen?"
+- `classes`: up to four groups, made from the class names and counts. `match` is a list of words to look for in the class name; everything else is counted as "Other". Show your grouping in plain words with the numbers, for example "Strength (583 sessions), Conditioning (384), PT (11,479). OK?" Use short labels: they are shown big in the film.
+- `notTraining`: class names that look like they aren't training (intro sessions, consultations, reviews, chats, socials). Name the ones you'd leave out and ask. Those rows are dropped.
+- `coachNames`: show the coaches' first names as they'll appear and ask if anyone goes by a nickname, e.g. `{"gareth": "Gaz"}`.
+- `year`: this year, unless they say otherwise.
+- `timezone`: from their country and town, e.g. `Europe/London`. Don't ask unless it's unclear.
+
+**Ask, because you can't know:**
+- `town` (and `home`, the same unless they say otherwise) and `instagram` (with the @).
+- `accent`: one bright colour as a hex code. It must be bright (one scene fills the screen with it, with black text on top). If their logo is on TeamUp or in `photos/`, take the colour from it and ask "this one?". If their brand colour is dark, suggest a brighter version and show them.
+- `thanksFrom`: the sign-off in the credits, e.g. "From Sam, Jo and the whole team." Suggest one from the coach names.
+- `teamCaption`: caption under the team photo. Suggest one.
+- `motto`: the big line near the end. `lead` (small), `big` (one short word or number, huge), `word`, `outro`, and `intro` (shown first, over the `better.jpg` photo). Ask if the gym has a saying on the wall or one everyone knows. If not, set `"motto": null` and that scene is skipped.
+- `currentMembersOnly`: for TeamUp. `true` makes films only for people with a live membership today. Ask which they want.
+- `leaveOut`: anyone who should not get one (emails or full names).
+
+**Work out yourself, then show them:**
+- `places`: for the steps scene. Road miles from their town to 6 to 9 places members will know, nearest first, ending with something big (for the UK, Land's End to John o' Groats is 874). Each one is `[miles, "Name"]`. A third item replaces the wording "Further than <home> to <name>" when that would read badly.
 - `cardFooter`: one short line on the share card. `{sessions}` is swapped for their number.
-- `classes`: up to four class types. Look at the class names in their data and group them (do this after step 5 if you have no data yet). `match` is a list of words to look for in the class name. Everything else is counted as "Other".
-- `notTraining`: words that mean a booking wasn't training (intro sessions, consultations, socials, reviews). Those rows are left out.
-- `coachNames`: only if a coach is known by a nickname, e.g. `{"gareth": "Gaz"}`.
-- `home` and `places`: for the steps scene. Work out the road miles from their town to 6 to 9 places members will know, nearest first, ending with something big (for the UK, Land's End to John o' Groats is 874). Each one is `[miles, "Name"]`. A third item replaces the wording "Further than <home> to <name>" when that would read badly.
-- `motto`: the big line near the end. `lead` (small), `big` (one short word or number, huge), `word`, `outro`, and `intro` (shown first, over the `better.jpg` photo). If the gym has no motto, set `"motto": null` and that scene is skipped.
-- `minSessions`: members with fewer sessions than this get no film (5 is sensible).
-- `timezone`: the gym's own time zone, e.g. `Europe/London`.
-- `currentMembersOnly`: for TeamUp. `true` makes films only for people with a live membership today. Ask them which they want.
-- `leaveOut`: emails or full names of members who should not get one.
-- `siteUrl`: leave empty until step 8.
+- `minSessions`: 5, unless they want it different. Members with fewer sessions get no film.
+- `siteUrl`: leave empty until step 9.
 
-### 4. Photos and logo
-Ask the owner to drop their logo and six or so photos of the gym into the `photos` folder (or drag them into the chat). Any file names. Look at each one yourself, choose which fits which slot, and tell them your picks. Then make the copies below: portrait, about 1080 wide, JPG, under about 400 KB each. Use what the computer has (`sips` on a Mac). Leave their originals alone.
+### 5. Photos and logo
+Ask the owner to drop their logo and six or so photos of the gym into the `photos` folder (or drag them into the chat). If `data/teamup.json` has a `logoUrl`, offer to fetch that logo for them and show it; they may still need a white version. Any file names. Look at each one yourself, choose which fits which slot, and tell them your picks. Then make the copies below: portrait, about 1080 wide, JPG, under about 400 KB each. Use what the computer has (`sips` on a Mac). Leave their originals alone.
 | File to make | What to use |
 |---|---|
 | `site/assets/logo-white.png` | Their logo in white on a see-through background. If theirs is dark or on a solid block, ask for a white version |
@@ -70,21 +91,12 @@ Ask the owner to drop their logo and six or so photos of the gym into the `photo
 | `site/film/team.jpg` | The coaches. Shown once in the credits |
 All are optional. Without them the film plays on a plain dark background, but it looks far better with them. Check the owner has the right to use each photo and that anyone in them is happy to be in it.
 
-### 5. Their sessions
-Ask which booking system they use.
+### 6. Import and check against reality
+Run `node scripts/import.mjs` and tell them what it printed in plain English: how many members and sessions, what was left out and why, which class names fell into "Other".
 
-**TeamUp (goteamup.com).** They only need one thing: an M2M token.
-1. In their TeamUp business dashboard they go to Settings, then Integrations, then API Integration, and make an M2M token set to **read-only**. TeamUp's help guide with pictures: https://support.goteamup.com/en/articles/14819895-creating-a-machine-to-machine-m2m-token
-2. Copy `.env.example` to `.env` and open it for them. They paste the token after `TEAMUP_TOKEN=` and save. Ask them to type it into the file, not into the chat.
-3. Run `node scripts/goteamup.mjs`. It only reads. It takes two or three minutes and writes `data/sessions.csv` and `data/members.csv`.
+**Then check it against reality.** Ask the owner to name three members they know well. Tell them each one's session count and ask if it sounds right. If it's wrong, find out why before going further.
 
-**Any other system.** Get an export of every session each member **attended** this year (not booked, not cancelled, not no-shows). Save it in `data/`. Write a small converter script (for example `scripts/convert-export.mjs`) that turns it into `data/sessions.csv` with the columns listed at the top of `scripts/import.mjs`. Don't edit their export by hand, so it can be re-run with a fresh export later. Times must be the gym's own clock time. `data/members.csv` (member, email, joined) is optional and powers the "member since" scene. If the system has an API they would rather connect, that works too: put any key in `.env`, never in a script.
-
-Then run `node scripts/import.mjs` and tell them what it printed in plain English: how many members and sessions, what was left out and why, which class names fell into "Other".
-
-**Then check it against reality.** Ask the owner to name three members they know well. Compare each one's session count with what the booking system shows. If it's wrong, fix it before going further.
-
-### 6. Optional extras from a coaching app
+### 7. Optional extras from a coaching app
 Tell the owner plainly what they have so far and what this step adds, then let them choose. Don't push it.
 
 **From the booking system alone** every member gets: sessions, favourite classes, usual slot, early starts, longest run, their coach, where they rank, member since, the whole gym's year, the credits and the share card. That is a complete film.
@@ -105,10 +117,10 @@ Check a handful of clients against the API numbers for the months both cover bef
 
 If they have none of these, skip this step. Those scenes simply don't appear.
 
-### 7. Build, look, test
+### 8. Build, look, test
 `npm run build` makes the films, the links list and every share card. Read the summary to them. Then open three films in the preview with the owner watching: their most regular member, someone in the middle, and someone who joined this year. Then run `npm test` (about six minutes). Fix anything it reports before going on.
 
-### 8. Put it online
+### 9. Put it online
 The owner makes their own free Netlify account (steps are in `START-HERE.html`). Then:
 1. `npx netlify-cli login` opens their browser. They click Authorize.
 2. Create a new site for this folder and link it (`npx netlify-cli sites:create`, then `npx netlify-cli link`). Suggest a name like `<gym>-wrapped`. If a command has changed, check `npx netlify-cli --help`.
@@ -117,10 +129,10 @@ The owner makes their own free Netlify account (steps are in `START-HERE.html`).
 5. Put the live address in `siteUrl` in `settings.json` and run `node scripts/build.mjs` again. `private/links.csv` now has every member's real link.
 Tell them plainly: the free plan is 300 credits a month, each live upload is 15, and if credits run out the site pauses until next month. So upload as few times as possible.
 
-### 9. Sending
+### 10. Sending
 `private/links.csv` has name, email, sessions and link. The owner sends each member their own link however they normally message members. Each link is personal, so never send one member another's. Offer to draft the message, in the owner's voice, and show it before anything is sent.
 
-### 10. Later
+### 11. Later
 - **Fresh numbers at the end of December:** run `node scripts/goteamup.mjs` again (or a new export and the converter), `npm run build`, test one film, ask, upload. Codes and links stay the same.
 - **A member asks to be removed:** add them to `leaveOut`, build, ask, upload.
 - **Something looks wrong on a real phone:** ask for the phone model, the browser and a screen recording before changing anything.
