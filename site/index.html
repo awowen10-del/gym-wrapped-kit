@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Your year</title>
+<link rel="preload" href="/assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Anton; src: url(/assets/anton.woff2) format('woff2'); font-display: block; }
+:root { color-scheme: dark; --acid: #E1FF01; --acid-rgb: 225,255,1; --ink: #070707; --paper: #F3F1EA; --dim: rgba(243,241,234,.6); --u: 3.9px;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; height: 100dvh; background: #000; color: var(--paper); overflow: hidden; overscroll-behavior: none;
+  font: 400 16px/1.4 var(--sans); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+img, video { -webkit-user-drag: none; display: block; }
+
+.stage { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+.film { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ink); isolation: isolate; touch-action: none; }
+@media (min-width: 560px) and (min-height: 640px) { .film { width: auto; height: 94vh; aspect-ratio: 9/16; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); } }
+
+/* ---------- chrome ---------- */
+.bars { position: absolute; z-index: 40; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; gap: 3px; transition: opacity .4s; }
+.bars i { flex: 1; height: 2px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+.bars b { display: block; height: 100%; width: 0; background: var(--paper); }
+.slate { position: absolute; z-index: 40; top: calc(env(safe-area-inset-top) + 22px); left: 14px; right: 14px; display: flex; justify-content: space-between;
+  font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243,241,234,.75); transition: opacity .4s, color .2s; pointer-events: none; }
+.slate .rec::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ff3b30; margin-right: 7px; vertical-align: 1px; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.film.title-on .bars, .film.title-on .slate, .film.poster-on .slate { opacity: 0; }
+.mute { position: absolute; z-index: 42; top: calc(env(safe-area-inset-top) + 32px); right: 4px; width: 44px; height: 44px; border: 0; background: none; color: var(--paper); opacity: .75; display: grid; place-items: center; cursor: pointer; }
+.film.title-on .mute, .film.poster-on .mute { top: calc(env(safe-area-inset-top) + 12px); }
+.mute .x { display: none; } .mute.off .w { display: none; } .mute.off .x { display: block; } .mute.off { opacity: .5; }
+.mute .ask { display: none; order: -1; font: 600 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--ink); background: var(--acid); padding: 8px 10px; border-radius: 99px; }
+.mute.need { width: auto; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 8px; opacity: 1; }
+.mute.need .ask { display: block; } .mute.need .w { display: none; } .mute.need .x { display: block; }
+.film.invert .mute .ask { background: var(--ink); color: var(--acid); }
+.film.title-on .mute.need { top: calc(env(safe-area-inset-top) + 86px); }   /* under the logo, not beside it */
+
+canvas.fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#dust { z-index: 27; }
+.leak { position: absolute; inset: -25%; z-index: 28; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(38% 30% at 22% 34%, rgba(255,150,40,.95), rgba(255,150,40,0) 70%), radial-gradient(46% 34% at 78% 66%, rgba(var(--acid-rgb),.75), rgba(var(--acid-rgb),0) 70%); }
+.grain { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .085; background-size: 160px 160px; }   /* still, on purpose: moving grain across the whole screen made people feel sick */
+.vig { position: absolute; inset: 0; z-index: 29; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.wipe { position: absolute; z-index: 35; left: -10%; right: -10%; top: 0; height: 130%; background: var(--acid); transform: translateY(110%) skewY(-8deg); pointer-events: none; }
+.flash { position: absolute; inset: 0; z-index: 34; background: var(--paper); opacity: 0; pointer-events: none; }
+.door { position: absolute; z-index: 33; top: 0; bottom: 0; width: 50.5%; background: #000; pointer-events: none; }
+.door.l { left: 0; transform: translateX(-101%); } .door.r { right: 0; transform: translateX(101%); }
+.seam { position: absolute; z-index: 33; top: -5%; bottom: -5%; left: 50%; width: 3px; margin-left: -1.5px; background: #fbffd0; box-shadow: 0 0 24px 6px var(--acid), 0 0 110px 34px rgba(var(--acid-rgb),.55); opacity: 0; pointer-events: none; }
+.next { position: absolute; z-index: 41; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font: 600 10px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--paper); opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+.next i { width: 12px; height: 12px; border-left: 2px solid var(--acid); border-top: 2px solid var(--acid); transform: rotate(45deg); animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translateY(3px) rotate(45deg); } 50% { transform: translateY(-4px) rotate(45deg); } }
+.film.can-next .next { opacity: 1; transform: none; }
+.film.title-on .next, .film.poster-on .next { opacity: 0 !important; }
+/* the finale turns the whole screen acid, so the chrome goes dark */
+.film.invert .slate { color: rgba(7,7,7,.8); } .film.invert .bars i { background: rgba(7,7,7,.2); } .film.invert .bars b { background: var(--ink); }
+.film.invert .mute { color: var(--ink); } .film.invert .next { color: var(--ink); text-shadow: none; } .film.invert .next i { border-color: var(--ink); }
+.film.invert .vig { opacity: .45; }
+
+/* ---------- scenes ---------- */
+.scene { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: var(--ink); will-change: transform; }
+.pad { position: absolute; inset: 0; padding: calc(env(safe-area-inset-top) + 64px) calc(var(--u) * 6.5) calc(env(safe-area-inset-bottom) + 40px); display: flex; flex-direction: column; }
+.bg { position: absolute; inset: -4%; background-size: cover; background-position: center; will-change: transform; }
+.shade { position: absolute; inset: 0; }
+.kick { font: 500 11px/1.2 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--acid); }
+.disp { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: .9; text-transform: uppercase; letter-spacing: -.005em; }
+.line { font: 600 calc(var(--u) * 5.1)/1.3 var(--sans); letter-spacing: -.01em; }
+.sub { font: 400 calc(var(--u) * 4.1)/1.45 var(--sans); color: var(--dim); }
+.acid { color: var(--acid); }
+.mono { font-family: var(--mono); }
+.hide { opacity: 0; }
+.mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .02em; }
+.mask > span { display: inline-block; }
+
+/* title */
+.titlevid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.title .shade { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.05) 28%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.95) 72%, #000 100%); }
+.title .fromblack { position: absolute; inset: 0; background: #000; pointer-events: none; }
+.title .pad { justify-content: flex-end; }
+.title .presents { font: 500 11px/1 var(--mono); letter-spacing: .3em; color: rgba(243,241,234,.8); margin-bottom: 14px; }
+.namewrap { position: relative; }
+.title .name { color: var(--acid); white-space: nowrap; }
+.flare { position: absolute; left: -30%; right: -30%; top: 52%; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fbffd0 30%, #fff 50%, #fbffd0 70%, rgba(255,255,255,0));
+  box-shadow: 0 0 18px 4px rgba(var(--acid-rgb),.85), 0 0 70px 16px rgba(var(--acid-rgb),.4); opacity: 0; pointer-events: none; }
+.title .tag { font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; margin-top: 16px; color: var(--paper); }
+.play { margin-top: 30px; display: flex; align-items: center; gap: 14px; background: none; border: 0; color: var(--paper); font: 600 16px/1 var(--sans); cursor: pointer; padding: 0; }
+.play i { width: 60px; height: 60px; border-radius: 50%; background: var(--acid); display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(var(--acid-rgb),.5); animation: ring 2s infinite, lift 1.4s ease-in-out infinite; }
+.play i::after { content: ''; margin-top: 7px; width: 16px; height: 16px; border-left: 4px solid var(--ink); border-top: 4px solid var(--ink); transform: rotate(45deg); }
+@keyframes lift { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes ring { 70% { box-shadow: 0 0 0 18px rgba(var(--acid-rgb),0); } 100% { box-shadow: 0 0 0 0 rgba(var(--acid-rgb),0); } }
+.title .logo { position: absolute; top: calc(env(safe-area-inset-top) + 26px); left: 50%; transform: translateX(-50%); width: 66px; opacity: .92; }
+
+/* cold open */
+.cold { background: #000; }
+.cold .pad { justify-content: center; }
+.type { font: 500 calc(var(--u) * 8.6)/1.25 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
+.type div { min-height: 1.25em; }
+.type .caret { display: inline-block; width: .55em; height: 1em; background: var(--acid); vertical-align: -.12em; margin-left: .06em; animation: blink .9s steps(2) infinite; }
+
+/* count */
+.count .shade { background: linear-gradient(180deg, rgba(7,7,7,.92) 0%, rgba(7,7,7,.75) 40%, rgba(7,7,7,.97) 75%); }
+.count .num { font-size: calc(var(--u) * 36); color: var(--acid); margin-top: 6px; font-variant-numeric: tabular-nums; transform-origin: left center; }
+.count .unit { font-size: calc(var(--u) * 9); margin-top: 4px; }
+.cal { flex: 1; min-height: 0; margin: calc(var(--u) * 5) 0 calc(var(--u) * 4); display: grid; grid-template-columns: repeat(12, 1fr); gap: calc(var(--u) * 1.3); }
+.cal .col { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.cal .m { font: 500 8.5px/1 var(--mono); letter-spacing: .04em; color: rgba(243,241,234,.45); text-align: center; margin-bottom: 4px; transition: color .2s; }
+.cal .m.on { color: var(--acid); }
+.cal .c { flex: 1; min-height: 0; border-radius: 1.5px; background: rgba(243,241,234,.07); }
+.cal .c.x { visibility: hidden; }
+.cal .c.f { background: transparent; box-shadow: inset 0 0 0 1px rgba(243,241,234,.08); }
+.cal .c.l1 { background: var(--acid); box-shadow: 0 0 7px rgba(var(--acid-rgb),.5); animation: pop .45s cubic-bezier(.2,.9,.2,1); }
+.cal .c.l2 { background: #fff; box-shadow: 0 0 9px rgba(255,255,255,.75); animation: pop .45s cubic-bezier(.2,.9,.2,1); }
+@keyframes pop { from { transform: scale(2.6); opacity: .5; } }
+.count .foot { margin-top: auto; }
+
+/* mix */
+.mix .pad { justify-content: center; }
+.stack { margin: calc(var(--u) * 6) 0; display: grid; gap: calc(var(--u) * 1.2); }
+.stack .w { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; transform-origin: left center; }
+.stack .w .disp { white-space: nowrap; }
+.stack .w .n { font: 500 calc(var(--u) * 3.6)/1.3 var(--mono); color: var(--dim); padding-bottom: .6em; text-align: right; }
+.stack .w .n b { display: block; color: var(--paper); font-weight: 600; font-size: calc(var(--u) * 5); }
+.split { display: flex; height: 10px; gap: 3px; margin: 0 0 calc(var(--u) * 6); }
+.split i { border-radius: 2px; background: rgba(243,241,234,.5); transform-origin: left; }
+.split i:first-child { background: var(--acid); }
+.stack .w:first-child .disp { color: var(--acid); }
+.stack .w:not(:first-child) .disp { color: transparent; -webkit-text-stroke: 1.3px var(--paper); }
+
+/* slot */
+.slot .bg { transform-origin: 28% 30%; }
+.slot .shade { background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.1) 30%, rgba(0,0,0,.85) 62%, rgba(0,0,0,.95) 100%); }
+.slot .pad { justify-content: flex-end; }
+.board { display: grid; gap: 6px; margin: 14px 0 22px; }
+.board .r { display: flex; gap: 3px; }
+.flap { position: relative; width: calc(var(--u) * 12.5); height: calc(var(--u) * 18); background: linear-gradient(180deg, #1b1b1b 0 49.5%, #0d0d0d 50.5% 100%); border-radius: 4px;
+  display: grid; place-items: center; font: 400 calc(var(--u) * 14)/1 Anton, sans-serif; color: var(--paper); box-shadow: 0 2px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); overflow: hidden; }
+.flap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.85); }
+.flap.sp { background: transparent; box-shadow: none; width: calc(var(--u) * 3); }
+.flap.colon { width: calc(var(--u) * 5); background: transparent; box-shadow: none; color: var(--acid); }
+.flap.colon::after { display: none; }
+.flap.acidf { color: var(--acid); }
+.flap span { display: block; }
+.flap.tick span { animation: flip .07s linear; }
+@keyframes flip { 0% { transform: scaleY(1); } 50% { transform: scaleY(.15); filter: brightness(.6); } 100% { transform: scaleY(1); } }
+
+/* early: a street asleep, one light on */
+.early { background: #030407; }
+.sky { position: absolute; inset: 0; background: linear-gradient(180deg, #010204 0%, #050915 40%, #0a1020 70%); }
+.dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 26%, rgba(70,90,30,.28) 52%, rgba(var(--acid-rgb),.4) 70%); opacity: 0; }
+.stars { position: absolute; left: 0; top: 0; width: 1.6px; height: 1.6px; border-radius: 50%; }
+.sun { position: absolute; left: 50%; bottom: calc(33% - var(--u) * 85); width: 170%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, #fbffd0 0%, var(--acid) 9%, rgba(var(--acid-rgb),.7) 15%, rgba(var(--acid-rgb),.26) 30%, rgba(var(--acid-rgb),.07) 46%, rgba(var(--acid-rgb),0) 60%); }
+.skyline { position: absolute; left: 0; right: 0; bottom: 30%; width: 100%; height: auto; display: block; }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(30% + 1px); background: #030407; }
+.early .pad { justify-content: flex-start; }
+.clock { font: 300 calc(var(--u) * 21)/1 var(--mono); letter-spacing: -.04em; color: var(--paper); margin-top: calc(var(--u) * 8); font-variant-numeric: tabular-nums; }
+.clock b { font-weight: 300; animation: blink 1s steps(2) infinite; }
+.early .foot { margin-top: auto; position: relative; z-index: 2; }
+
+/* long game */
+.long .pad { justify-content: center; }
+.long .head { font-size: calc(var(--u) * 17); margin-top: 14px; }
+.long .head #nm { display: inline-block; transform-origin: left center; }
+.weeks { position: relative; margin: calc(var(--u) * 17) 0 8px; height: calc(var(--u) * 42); display: flex; align-items: flex-end; gap: calc(var(--u) * .45); }
+.weeks i { flex: 1; background: rgba(243,241,234,.28); border-radius: 1.5px 1.5px 0 0; transform-origin: bottom; min-height: 2px; transition: background .18s, box-shadow .18s; }
+.weeks i.s { background: var(--acid); box-shadow: 0 0 10px rgba(var(--acid-rgb),.4); }
+.weeks i.z { background: rgba(243,241,234,.1); }
+.bracket { position: absolute; top: calc(var(--u) * -9); height: calc(var(--u) * 5); border: 1.5px solid var(--acid); border-bottom: 0; transform-origin: left; }
+.blabel { position: absolute; top: calc(var(--u) * -9 - 18px); font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--acid); white-space: nowrap; }
+.axis { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); color: rgba(243,241,234,.4); letter-spacing: .1em; }
+
+/* coach */
+.coach .shade { background: linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.9) 100%); }
+.coach .pad { justify-content: center; }
+.coach .cname { font-size: calc(var(--u) * 34); color: transparent; -webkit-text-stroke: 2px var(--acid); position: relative; }
+.coach .cname .fill { position: absolute; inset: 0; color: var(--acid); -webkit-text-stroke: 0; clip-path: inset(100% 0 0 0); }
+.coach .times { font-size: calc(var(--u) * 14); margin-top: 6px; }
+
+/* steps */
+.route { position: relative; flex: 1; margin: calc(var(--u) * 6) 0 calc(var(--u) * 4); }
+.route .rail { position: absolute; left: calc(var(--u) * 6); top: 4%; bottom: 4%; width: 8px; border-radius: 4px; background: rgba(243,241,234,.12); transform: translateX(-50%); }
+.route .done { position: absolute; left: calc(var(--u) * 6); bottom: 4%; width: 8px; border-radius: 4px; background: var(--acid); transform: translateX(-50%); height: 0; box-shadow: 0 0 14px rgba(var(--acid-rgb),.5); }
+.route .stop { position: absolute; left: calc(var(--u) * 6); transform: translate(-50%, 50%); display: flex; align-items: center; }
+.route .stop i { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); border: 4px solid rgba(243,241,234,.35); flex: none; transition: border-color .3s, background .3s; }
+.route .stop span { position: absolute; left: 32px; white-space: nowrap; font: 600 calc(var(--u) * 4.3)/1 var(--sans); color: rgba(243,241,234,.4); transition: color .3s; }
+.route .stop span em { font: 500 10px/1 var(--mono); font-style: normal; margin-left: 8px; letter-spacing: .08em; }
+.route .stop.hit i { border-color: var(--paper); background: var(--paper); }
+.route .stop.hit span { color: var(--paper); }
+.route .stop.goal span { color: rgba(243,241,234,.4); font-style: italic; }
+.route .me { position: absolute; left: calc(var(--u) * 6); width: 28px; height: 28px; transform: translate(-50%, 50%); border-radius: 50%; background: var(--acid); bottom: 4%; box-shadow: 0 0 0 6px rgba(var(--acid-rgb),.2), 0 0 24px rgba(var(--acid-rgb),.7); }
+.steps .big { font-size: calc(var(--u) * 17); color: var(--acid); font-variant-numeric: tabular-nums; }
+
+/* app */
+.app .pad { justify-content: center; }
+.duo { display: grid; gap: calc(var(--u) * 7); margin: calc(var(--u) * 8) 0; }
+.duo .v { font-size: calc(var(--u) * 26); font-variant-numeric: tabular-nums; }
+.ticks { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 12px; max-width: 100%; }
+.ticks i { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); border-radius: 1.5px; background: var(--acid); }
+.ticks.w i { background: var(--paper); }
+.ticks.many { gap: 2px; } .ticks.many i { width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7); border-radius: 1px; }
+.recs .pad { justify-content: center; }
+.recs .big { font-size: calc(var(--u) * 34); line-height: .84; color: var(--acid); font-variant-numeric: tabular-nums; margin-top: 12px; transform-origin: 0 60%; }
+.recs .what { font-size: calc(var(--u) * 10); margin-top: calc(var(--u) * 1.5); }
+.recs .rows { display: grid; gap: calc(var(--u) * 4.6); margin: calc(var(--u) * 8) 0 calc(var(--u) * 7); }
+.recs .what + .line { margin-top: calc(var(--u) * 8); }
+.rec .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 11px/1.25 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); }
+.rec .nm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec .nm b { color: var(--acid); font-weight: 600; white-space: nowrap; }
+.rec .bar { position: relative; height: calc(var(--u) * 3.6); margin-top: 8px; background: rgba(243,241,234,.09); border-radius: 2px; overflow: hidden; }
+.rec .bar i, .rec .bar u { position: absolute; top: 0; bottom: 0; }
+.rec .bar i { left: 0; background: rgba(243,241,234,.55); }
+.rec .bar u { background: var(--acid); width: 0; }
+.rec .ft { display: flex; justify-content: space-between; margin-top: 6px; font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.rec .ft .to { color: var(--paper); }
+.duo .k { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+
+/* rank */
+.rank .pad { justify-content: flex-start; }
+.dots { position: relative; margin: calc(var(--u) * 8) auto 0; }
+.dot { position: absolute; border-radius: 50%; background: rgba(243,241,234,.42); transition: background .25s; }
+.dot.p { background: rgba(243,241,234,.15); }
+.dot.me { background: var(--acid); box-shadow: 0 0 0 4px rgba(var(--acid-rgb),.22), 0 0 18px rgba(var(--acid-rgb),.8); z-index: 2; transition: none; }
+.youtag { position: absolute; z-index: 3; font: 700 10px/1 var(--mono); letter-spacing: .16em; background: var(--acid); color: var(--ink); padding: 5px 7px; border-radius: 3px; white-space: nowrap; }
+.ahead { margin-top: 14px; text-align: center; font: 500 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.ahead b { color: var(--acid); font-weight: 700; font-size: 13px; }
+.rank .foot { margin-top: auto; }
+.rank .pct { font-size: calc(var(--u) * 24); }
+
+/* since */
+.since .pad { justify-content: center; }
+.ticker { height: calc(var(--u) * 38); overflow: hidden; margin: 10px 0; }
+.ticker .reel { will-change: transform; }
+.ticker .disp { font-size: calc(var(--u) * 38); height: calc(var(--u) * 38); line-height: calc(var(--u) * 38); }
+.ticker .disp:not(:last-child) { color: transparent; -webkit-text-stroke: 1.5px rgba(243,241,234,.5); }
+.ticker .disp:last-child { color: var(--acid); }
+.yrs { display: flex; gap: 4px; margin: 4px 0 20px; }
+.yrs i { flex: 1; font-style: normal; }
+.yrs b { display: block; height: 7px; border-radius: 2px; background: rgba(243,241,234,.14); transition: background .2s, box-shadow .2s; }
+.yrs span { display: block; margin-top: 7px; font: 500 9px/1 var(--mono); letter-spacing: .06em; color: rgba(243,241,234,.4); transition: color .2s; }
+.yrs i.on b { background: var(--acid); box-shadow: 0 0 10px rgba(var(--acid-rgb),.5); }
+.yrs i.on span { color: var(--paper); }
+
+/* together: the logo, drawn with one dot for every session in the gym this year */
+.together { background: #000; }
+.together .pad { justify-content: flex-end; }
+.together .big { font-size: calc(var(--u) * 26); color: var(--acid); font-variant-numeric: tabular-nums; }
+.dotcap { position: absolute; left: 0; right: 0; text-align: center; font: 500 9.5px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: rgba(243,241,234,.5); }
+.wedid { background: #000; }
+.wedid .pad { justify-content: center; }
+.wrows { display: grid; gap: calc(var(--u) * 3.6); margin: calc(var(--u) * 6) 0 calc(var(--u) * 7); }
+.wrow { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: calc(var(--u) * 3); }
+.wrow .wn { font-size: calc(var(--u) * 13); color: var(--acid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wrow .wl { font: 500 11px/1.25 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--paper); text-align: right; }
+.wrow .wnote { grid-column: 1 / -1; margin-top: 6px; font: 500 10px/1.45 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+
+/* finale */
+.better .bg { transform-origin: 72% 44%; }
+.better .shade { background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.05) 35%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.9) 100%); }
+.stackfill { position: absolute; inset: 0; overflow: hidden; }
+.stackfill i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: repeating-linear-gradient(0deg, var(--acid) 0, var(--acid) calc(var(--bh) - 1.5px), rgba(7,7,7,.92) calc(var(--bh) - 1.5px), rgba(7,7,7,.92) var(--bh)); }
+.stackfill.full i { height: 100% !important; background: var(--acid); }
+.better .pre { position: absolute; left: calc(var(--u) * 6.5); right: calc(var(--u) * 6.5); bottom: calc(env(safe-area-inset-bottom) + 13%); }
+.tally { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); background: #000; color: var(--acid); padding: 9px 13px; border-radius: 4px; font: 600 13px/1 var(--mono); letter-spacing: .16em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.better .pad { justify-content: center; }
+.fin { color: var(--ink); }
+.fin .line { color: var(--ink); margin-bottom: 6px; }
+.fin .one { white-space: nowrap; line-height: .8; transform-origin: left bottom; }
+.fin .bt { white-space: nowrap; line-height: .88; }
+.fin .times { font-size: calc(var(--u) * 9.5); margin-top: 14px; white-space: nowrap; }
+.fin .sub { color: rgba(7,7,7,.72); margin-top: 16px; font-weight: 500; }
+
+/* credits */
+.credits { background: #000; }
+.credits::before, .credits::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.credits::before { top: 0; height: calc(env(safe-area-inset-top) + 120px); background: linear-gradient(#000 45%, rgba(0,0,0,0)); }
+.credits::after { bottom: 0; height: 90px; background: linear-gradient(rgba(0,0,0,0), #000); }
+.roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 calc(var(--u) * 8); will-change: transform; }
+.roll .h { font-size: calc(var(--u) * 14); color: var(--acid); margin-bottom: calc(var(--u) * 14); }
+.roll .role { font: 500 10px/1 var(--mono); letter-spacing: .26em; color: rgba(243,241,234,.5); text-transform: uppercase; }
+.roll .who { font-size: calc(var(--u) * 8); margin: 8px 0 calc(var(--u) * 9); }
+.roll .who.small { font-size: calc(var(--u) * 6.4); }
+.roll figure { margin: calc(var(--u) * 6) auto calc(var(--u) * 5); width: 72%; transform: rotate(-2deg); background: var(--paper); padding: 8px 8px 30px; box-shadow: 0 20px 40px rgba(0,0,0,.6); }
+.roll figure img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.roll figure figcaption { font: 500 10px/1 var(--mono); color: #333; margin-top: 11px; letter-spacing: .1em; }
+.roll .thanks { font: 600 calc(var(--u) * 4.8)/1.4 var(--sans); }
+.roll .end { font-size: calc(var(--u) * 12); margin-top: calc(var(--u) * 14); }
+
+/* poster: a card you can tilt in the light */
+.poster { background: radial-gradient(120% 70% at 50% 30%, #181818, #000 70%); }
+.poster .pad { align-items: center; justify-content: center; gap: 16px; padding-top: calc(env(safe-area-inset-top) + 28px); padding-bottom: calc(env(safe-area-inset-bottom) + 22px); }
+.cardwrap { position: relative; height: min(58vh, 600px); height: min(58dvh, 600px); aspect-ratio: 9/16; border-radius: 10px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 70px rgba(0,0,0,.8), 0 0 70px rgba(var(--acid-rgb),.16); }
+.poster .card { width: 100%; height: 100%; border-radius: 10px; background: #0b0b0b; -webkit-touch-callout: default; }
+.glare { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(70% 50% at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.17), rgba(255,255,255,0) 70%), linear-gradient(115deg, rgba(var(--acid-rgb),0) 35%, rgba(var(--acid-rgb),.1) 50%, rgba(var(--acid-rgb),0) 65%); }
+.btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; padding: 16px 28px; font: 700 16px/1 var(--sans); background: var(--acid); color: var(--ink); cursor: pointer; min-width: 260px; }
+.btn.ghost { background: transparent; color: var(--paper); border: 1.5px solid rgba(243,241,234,.35); min-width: 0; padding: 11px 20px; font-size: 14px; font-weight: 600; }
+.poster .hint { font: 500 11px/1.6 var(--mono); letter-spacing: .08em; color: var(--dim); text-align: center; }
+.poster .hint b { color: var(--paper); font-weight: 600; }
+.saveimg { position: absolute; inset: 0; z-index: 50; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.saveimg.on { display: flex; }
+.saveimg img { height: min(56vh, 600px); height: min(56dvh, 600px); aspect-ratio: 9/16; border-radius: 10px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.saveimg p { font-weight: 600; font-size: 17px; }
+
+.oops, .loading { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 40px 28px; }
+.loading { align-items: center; }
+.loading i { width: 40px; height: 2px; background: var(--acid); animation: load 1s ease-in-out infinite alternate; }
+@keyframes load { from { transform: scaleX(.2); } to { transform: scaleX(1); } }
+
+/* slow phone: the film drops the expensive extras by itself and keeps the story */
+.film.lite .grain { animation: none; } .film.lite #dust { display: none; }
+.film.lite .cal .c.l1, .film.lite .cal .c.l2 { box-shadow: none; animation: none; }
+.film.lite .weeks i.s { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+</style>
+</head>
+<body>
+<div class="stage"><div class="film" id="film"><div class="loading"><i></i></div></div></div>
+<script>
+(async function () {
+  const film = document.getElementById('film');
+  const QS = new URLSearchParams(location.search);
+  const code = (location.pathname.replace(/^\/+|\/+$/g, '') || QS.get('c') || '').toLowerCase();
+  const fail = () => { film.innerHTML = '<div class="oops"><div class="disp" style="font-size:44px">Hmm, that link<br>doesn’t look right</div><p class="sub" style="margin-top:14px">Message us and we’ll send you a fresh one.</p></div>'; };
+  if (!/^[a-z0-9]{6,20}$/.test(code)) return fail();
+  let d, gym;
+  try {
+    [d, gym] = await Promise.all([
+      fetch('/w/' + code + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }),
+      fetch('/w/gym.json').then((r) => r.json()).catch(() => null)]);
+  } catch (e) { return fail(); }
+
+  /* ---------- helpers ---------- */
+  const n = (x) => Number(x).toLocaleString('en-GB');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NAME = esc(d.first);
+  /* the gym's own details, written into /w/gym.json by build.mjs from settings.json */
+  const B = (gym && gym.brand) || {}, HAS = B.has || {};
+  const GYM = esc(B.gym || 'the gym'), TOWN = esc(B.town || ''), HOME = esc(B.home || B.town || 'Home'), IG = esc(B.instagram || '');
+  const ACID = /^#[0-9a-f]{6}$/i.test(B.accent || '') ? B.accent : ACID;
+  const ACID_RGB = [1, 3, 5].map((k) => parseInt(ACID.slice(k, k + 2), 16)).join(',');
+  document.documentElement.style.setProperty('--acid', ACID); document.documentElement.style.setProperty('--acid-rgb', ACID_RGB);
+  document.title = 'Your year at ' + (B.gym || 'the gym');
+  const bg = (f) => `<div class="bg"${HAS[f] ? ` style="background-image:url(/film/${f}.jpg)"` : ''}></div>`;
+  const clsName = (k) => (k === 'OTHER' ? 'Other' : esc(k));
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const vib = (p) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} };
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const updated = gym && gym.updated ? gym.updated : null;
+  const y0 = Date.UTC(d.year, 0, 1);
+  const lastDay = updated && updated.startsWith(String(d.year)) ? Math.round((Date.parse(updated) - y0) / 864e5) : 400;
+  const to24 = (lbl) => { const m = /^(\d+)(?::(\d+))?(am|pm)$/.exec(lbl || ''); if (!m) return null; let h = +m[1] % 12; if (m[3] === 'pm') h += 12; return h * 60 + (+m[2] || 0); };
+  const hhmm = (mins) => String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+  const letters = (s, cls = '') => [...s].map((ch) => ch === ' ' ? ' ' : `<span class="mask"><span class="${cls}">${esc(ch)}</span></span>`).join('');
+
+  /* ---------- sound: every effect is made here in the browser, no audio files ---------- */
+  const SND = (() => {
+    let ctx = null, out = null, noise = null, on = true, ducked = false, onState = null;
+    const level = () => (on && !ducked ? .85 : 0);
+    try { on = localStorage.getItem('bsw-sound') !== '0'; } catch (e) {}
+    const env = (g, t, a, peak, dcy) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dcy); };
+    function tone(type, f0, f1, dur, peak, when = 0, attack = .005) {
+      if (!ctx || ctx.state !== 'running') return; try { const t = ctx.currentTime + when; const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      env(g, t, attack, peak, Math.max(.01, dur - attack)); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05); } catch (e) {}
+    }
+    function nz(type, f0, f1, q, dur, peak, when = 0, attack = .004) {
+      if (!ctx || ctx.state !== 'running') return; try { const t = ctx.currentTime + when; const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      const g = ctx.createGain(); env(g, t, attack, peak, Math.max(.01, dur - attack)); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + .05); } catch (e) {}
+    }
+    /* iPhone only lets sound start from a TAP, never a swipe, and its silent switch mutes a web page. So this is tried on every touch,
+       and a tap on the speaker (loud) also asks iPhone to play with the silent switch on. */
+    function unlock(loud) {
+      try {
+        if (loud) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
+        if (ctx) { if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } return; }
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        ctx = new AC(); ctx.onstatechange = () => { if (onState) onState(); };
+        if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2;
+        out = ctx.createGain(); out.gain.value = level(); out.connect(comp); comp.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const ch = noise.getChannelData(0); for (let k = 0; k < ch.length; k++) ch[k] = Math.random() * 2 - 1;
+        /* a low, warm room tone under the whole film */
+        const g = ctx.createGain(); g.gain.value = .0001; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 150; lp.Q.value = .5;
+        [[55, 'sawtooth'], [55.45, 'sawtooth'], [82.4, 'sine']].forEach(([f, ty]) => { const o = ctx.createOscillator(); o.type = ty; o.frequency.value = f; o.connect(lp); o.start(); });
+        lp.connect(g); g.connect(out); g.gain.exponentialRampToValueAtTime(.05, ctx.currentTime + 4);
+      } catch (e) { ctx = null; }
+    }
+    return {
+      unlock,
+      get on() { return on; },
+      get live() { return !!ctx && ctx.state === 'running'; },
+      set onstate(fn) { onState = fn; },
+      toggle() { on = !on; try { localStorage.setItem('bsw-sound', on ? '1' : '0'); } catch (e) {} try { if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, .04); } catch (e) {} return on; },
+      hold(p) { ducked = p; try { if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, .03); } catch (e) {} },   // paused = turned right down. (Stopping the sound engine can leave an iPhone silent until the next tap.)
+      boom() { tone('sine', 120, 30, 1.0, .9); nz('lowpass', 1100, 60, .7, .55, .32); },
+      thud() { tone('sine', 150, 46, .24, .6); nz('lowpass', 1500, 220, .7, .09, .2); },
+      tick(f = 1900) { nz('bandpass', f, f, 7, .035, .2); },
+      key() { nz('bandpass', 2300 + Math.random() * 500, 1500, 3, .04, .16); tone('square', 180, 110, .03, .035); },
+      clack() { nz('highpass', 2600, 1700, .7, .04, .13); tone('square', 210, 120, .03, .04); },
+      whoosh() { nz('bandpass', 280, 2400, 1.1, .5, .16, 0, .26); },
+      door() { tone('sine', 78, 38, .7, .8); nz('lowpass', 600, 110, .7, .4, .3); nz('bandpass', 350, 3200, 1, 1.1, .12, .12, .7); },
+      pluck(step) { const sc = [0, 2, 4, 7, 9]; const f = 220 * Math.pow(2, (sc[step % 5] + 12 * Math.floor(step / 5)) / 12); tone('triangle', f, f, .36, .085); tone('sine', f * 2, f * 2, .2, .025); },
+      riser(dur) { nz('bandpass', 260, 5200, 2.2, dur, .2, 0, dur * .92); tone('sawtooth', 62, 380, dur, .045, 0, dur * .92); },
+      sparkle() { [1318.5, 1760, 2637].forEach((f, j) => tone('sine', f, f, .7, .05, j * .06)); },
+    };
+  })();
+
+  /* ---------- scene clock: everything timed runs off this, so press-and-hold pauses it all ---------- */
+  let clock = 0, paused = false, jobs = [], tweens = [], paint = null;
+  const at = (ms, fn) => jobs.push({ ms, fn });
+  const tween = (ms, dur, fn) => tweens.push({ ms, dur, fn, done: false });
+  const anim = (el, kf, opt) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }, opt)); a.t0 = clock; return a; };
+  const settle = (a, el) => { if (a) a.onfinish = () => { try { el.classList.remove('hide'); a.cancel(); } catch (e) {} }; return a; };
+  const rise = (el, delay = 0, dist = 24, dur = 700) => settle(anim(el, [{ opacity: 0, transform: `translateY(${dist}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay }), el);
+  const fade = (el, delay = 0, dur = 600) => settle(anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay, easing: 'linear' }), el);
+  const slam = (el, delay = 0, from = 1.9, dur = 420) => settle(anim(el, LITE ? [{ opacity: 0, transform: `scale(${from})` }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: `scale(${from})`, filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: dur, delay, easing: 'cubic-bezier(.2,.9,.2,1)' }), el);
+  const lettersIn = (root, delay = 0, step = 45) => [...root.querySelectorAll('.mask > span')].forEach((s, i) =>
+    settle(anim(s, [{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 750, delay: delay + i * step, easing: 'cubic-bezier(.2,.9,.1,1)' }), s));
+  const counter = (el, to, ms, dur, fmt = n) => { el.textContent = fmt(0); tween(ms, dur, (k) => { el.textContent = fmt(Math.round(to * ease(k))); }); };
+  const kenburns = (el, from = 1.12, to = 1.0, dur = 9000) => anim(el, [{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: dur, easing: 'linear' });
+  /* a quick red/blue split on big type when something lands */
+  const split = (el) => anim(el, [{ textShadow: '-7px 0 rgba(255,45,85,.9), 7px 0 rgba(0,229,255,.9)' }, { textShadow: '0 0 rgba(255,45,85,0), 0 0 rgba(0,229,255,0)' }], { duration: 420, fill: 'none', easing: 'ease-out' });
+
+  let U = 3.9;
+  function fit(el, maxPx) {
+    el.style.fontSize = '100px'; el.style.width = 'max-content';
+    const w = el.getBoundingClientRect().width || 1; el.style.width = '';
+    el.style.fontSize = Math.min(maxPx, Math.floor(100 * (film.clientWidth - 2 * U * 6.5) / w)) + 'px';
+  }
+
+  /* ---------- canvas ---------- */
+  let DPR = Math.min(2, window.devicePixelRatio || 1), LITE = false;
+  const sizeCanvas = (c) => { const W = film.clientWidth, H = film.clientHeight; c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const ctx = c.getContext('2d'); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); return { ctx, W, H }; };
+  const goLite = () => { if (LITE) return; LITE = true; DPR = Math.min(DPR, 1.5); film.classList.add('lite'); };
+  if (navigator.deviceMemory && navigator.deviceMemory <= 2) goLite();
+  const sprite = (rgb) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(.22, `rgba(${rgb},.55)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; };
+  const GLOW = sprite(ACID_RGB);
+
+  /* the logo as a cloud of points, for the "all of us" scene */
+  const logoImg = new Image(); if (HAS.logo) logoImg.src = '/assets/logo-white.png';
+  let logoPts = null;
+  function getLogoPts() {
+    if (logoPts) return logoPts;
+    try {
+      const w = 320, h = Math.round(320 * logoImg.naturalHeight / logoImg.naturalWidth); const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.drawImage(logoImg, 0, 0, w, h); const px = x.getImageData(0, 0, w, h).data; const pts = [];
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (px[(yy * w + xx) * 4 + 3] > 110) pts.push([xx / w, yy / w]);
+      if (pts.length > 400) { let a = 1, b = 0, c2 = 9, e = 0; for (const q of pts) { if (q[0] < a) a = q[0]; if (q[0] > b) b = q[0]; if (q[1] < c2) c2 = q[1]; if (q[1] > e) e = q[1]; }
+        const sw = b - a; logoPts = { pts: pts.map((q) => [(q[0] - a) / sw, (q[1] - c2) / sw]), ar: (e - c2) / sw }; }
+    } catch (e) {}
+    if (!logoPts) { const pts = []; for (let k = 0; k < 4000; k++) { const a = Math.random() * 6.283, r = .32 + Math.random() * .1; pts.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]); } logoPts = { pts, ar: 1 }; }
+    return logoPts;
+  }
+
+  /* a street of terraced rooftops for the early-morning scene, drawn here so it's ours */
+  function skyline() {
+    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const f = (v) => v.toFixed(1);
+    let far = '', x = 60;
+    while (x < 340) { const w = 10 + rnd() * 18, top = 78 + rnd() * 12; far += `<rect x="${f(x)}" y="${f(top)}" width="${f(w + .5)}" height="60"/>`; x += w; }
+    far += '<polygon points="136,86 139.5,54 143,86"/><rect x="135" y="82" width="9" height="20"/>';
+    let near = '', glass = '', lit = '', hI = 0; x = 62;
+    while (x < 340) { const w = 30 + rnd() * 7;
+      near += `<rect x="${f(x)}" y="103" width="${f(w + .4)}" height="30"/><polygon points="${f(x)},103.5 ${f(x + 2.5)},94 ${f(x + w - 2.5)},94 ${f(x + w)},103.5"/>`
+        + `<rect x="${f(x + w - 5)}" y="86" width="6" height="10"/><rect x="${f(x + w - 4.4)}" y="84" width="1.6" height="2.4"/><rect x="${f(x + w - 1.6)}" y="84" width="1.6" height="2.4"/>`;
+      [x + 5, x + w - 11].forEach((q, j) => {
+        if (hI === 5 && j === 0) lit = `<circle cx="${f(q + 3)}" cy="111" r="24" fill="url(#wg)"/><rect x="${f(q)}" y="107.5" width="6" height="7.5" fill="${ACID}"/><rect x="${f(q + 2.75)}" y="107.5" width=".5" height="7.5" fill="#04050a"/><rect x="${f(q)}" y="111" width="6" height=".5" fill="#04050a"/>`;
+        else glass += `<rect x="${f(q)}" y="107.5" width="6" height="7.5"/>`; });
+      glass += `<rect x="${f(x + 5)}" y="120" width="7" height="8"/>`;
+      x += w; hI++; }
+    return `<svg class="skyline" viewBox="100 48 200 82" aria-hidden="true"><defs><radialGradient id="wg"><stop offset="0" stop-color="${ACID}" stop-opacity=".6"/><stop offset="1" stop-color="${ACID}" stop-opacity="0"/></radialGradient></defs>
+      <g fill="#0a0e16">${far}</g><g fill="#030407">${near}</g><g fill="rgba(170,190,255,.055)">${glass}</g><g class="lit" opacity="0">${lit}</g></svg>`;
+  }
+
+  /* ---------- copy ---------- */
+  const classes = Object.entries(d.classes).filter(([k]) => k !== 'OTHER' || Object.keys(d.classes).length === 1).sort((a, b) => b[1] - a[1]);
+  const mixLine = (() => {
+    const c = classes.map(([k]) => clsName(k));
+    if (c.length === 1) return `All ${c[0]}. Every single one.`;
+    if (c.length === 2) return `Mostly ${c[0]}, with ${c[1]} on the side.`;
+    return `${c[0]} first. Then ${c.slice(1, -1).join(', ')} and ${c[c.length - 1]}.`;
+  })();
+  const yearsWith = d.since ? d.year - d.since : 0;
+
+  /* ---------- scenes ---------- */
+  const S = [];
+
+  S.push({ key: 'title', cls: 'title', dur: null, html: () => `
+      ${HAS.openVideo ? `<video class="titlevid" src="/film/open.mp4"${HAS.open ? ' poster="/film/open.jpg"' : ''} autoplay muted loop playsinline preload="auto"></video>` : HAS.open ? '<img class="titlevid" src="/film/open.jpg" alt="">' : '<div class="titlevid"></div>'}
+      <div class="shade"></div><div class="fromblack"></div>
+      ${HAS.logo ? `<img class="logo" src="/assets/logo-white.png" alt="${GYM}">` : ''}
+      <div class="pad">
+        <div class="presents">${GYM.toUpperCase()} PRESENTS</div>
+        <div class="namewrap"><div class="disp name" id="tname">${letters(d.first.toUpperCase())}</div><i class="flare"></i></div>
+        <div class="tag">A year in ${n(d.sessions)} sessions · ${d.year}</div>
+        <button class="play" id="play"><i></i><span>Swipe up to play your ${d.year}</span></button>
+      </div>`,
+    enter(el) {
+      fit(el.querySelector('#tname'), U * 92);
+      anim(el.querySelector('.fromblack'), [{ opacity: 1 }, { opacity: 0 }], { duration: 1700, easing: 'ease-out' });
+      anim(el.querySelector('.titlevid'), [{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 9000, easing: 'cubic-bezier(.1,.6,.2,1)' });
+      fade(el.querySelector('.logo'), 500, 1200);
+      fade(el.querySelector('.presents'), 900, 900);
+      lettersIn(el, 1100, 80);
+      const ls = [...el.querySelectorAll('.mask > span')]; const land = 1100 + ls.length * 80 + 420;
+      anim(el.querySelector('.flare'), [{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .22 }, { opacity: 0, transform: 'scaleX(1.25)' }], { duration: 1100, delay: land - 250, easing: 'ease-out' });
+      ls.forEach((s, j) => anim(s, [{ color: ACID, offset: 0 }, { color: '#ffffff', offset: .05 }, { color: ACID, offset: .12 }, { color: ACID, offset: 1 }], { duration: 4600, delay: land - 200 + j * 70, iterations: Infinity, fill: 'none', easing: 'linear' }));
+      rise(el.querySelector('.tag'), land + 100);
+      rise(el.querySelector('.play'), land + 500);
+      const v = el.querySelector('video'); if (v && v.play) v.play().catch(() => {});
+    } });
+
+  S.push({ key: 'cold', cls: 'cold', dur: 4700, tx: 'up', auto: true, html: () => `<div class="pad"><div class="type" id="type"></div></div>`,
+    enter(el) {
+      const lines = d.usual ? [d.usual.day + '.', d.usual24 + '.', 'You walk in.'] : [`${d.year}.`, B.town ? B.town + '.' : null, 'You walk in.'].filter(Boolean);
+      const box = el.querySelector('#type');
+      let t = 500;
+      lines.forEach((ln, li) => {
+        const row = document.createElement('div'); box.appendChild(row);
+        [...ln].forEach((ch, ci) => at(t + ci * 55, () => { row.innerHTML = esc(ln.slice(0, ci + 1)) + '<span class="caret"></span>'; box.querySelectorAll('.caret').forEach((c) => { if (c.parentNode !== row) c.remove(); }); if (ch !== ' ') SND.key(); }));
+        t += ln.length * 55 + 520;
+        if (li === lines.length - 1) at(t - 400, () => { row.classList.add('acid'); vib(12); SND.thud(); });
+      });
+    } });
+
+  /* the year lights up: one spark for every day they trained flies out of the number and lands on its date */
+  S.push({ key: 'count', cls: 'count', dur: 7400, tx: 'doors', html: () => {
+      let cols = '';
+      for (let m = 0; m < 12; m++) {
+        const dim = new Date(Date.UTC(d.year, m + 1, 0)).getUTCDate();
+        const off = Math.round((Date.UTC(d.year, m, 1) - y0) / 864e5);
+        let cells = '';
+        for (let day = 0; day < 31; day++) cells += day >= dim ? '<i class="c x"></i>' : `<i class="c${off + day > lastDay ? ' f' : ''}" data-i="${off + day}"></i>`;
+        cols += `<div class="col"><span class="m">${MON[m][0]}</span>${cells}</div>`;
+      }
+      return `${bg('runway')}<div class="shade"></div>
+        <div class="pad">
+          <div class="kick">Scene 01 · Showing up</div>
+          <div class="disp num" id="cnum">0</div>
+          <div class="disp unit">sessions in ${d.year}</div>
+          <div class="cal">${cols}</div>
+          <div class="foot"><p class="line hide" id="cl1">That’s ${n(d.hours)} hours.</p><p class="sub hide" id="cl2">Every lit square is a day you turned up.</p></div>
+        </div><canvas class="fx"></canvas>`; },
+    enter(el) {
+      kenburns(el.querySelector('.bg'), 1.15, 1.02, 10000);
+      rise(el.querySelector('.kick'), 500); rise(el.querySelector('#cnum'), 600, 30); rise(el.querySelector('.unit'), 750);
+      fade(el.querySelector('.cal'), 500, 600);
+      const cells = {}; el.querySelectorAll('.c[data-i]').forEach((c) => { cells[c.dataset.i] = c; });
+      const months = el.querySelectorAll('.m'), num = el.querySelector('#cnum');
+      const { ctx, W, H } = sizeCanvas(el.querySelector('canvas'));
+      const maxDay = Math.min(d.days.length - 1, lastDay), T0 = 1500, SPAN = 3300, FLY = 560;
+      const sp = [];
+      for (let di = 0; di <= maxDay; di++) { const v = +d.days[di]; if (v > 0 && cells[di]) sp.push({ di, v, t0: T0 + SPAN * di / Math.max(1, maxDay), bend: (Math.random() - .5) * 150, done: false }); }
+      let geo = false, ox = 0, oy = 0, sum = 0, landed = 0, lastPluck = -99;
+      paint = (t) => {
+        if (t < T0 - 40) return;
+        if (!geo) { geo = true; const fr = film.getBoundingClientRect(), nr = num.getBoundingClientRect(); ox = nr.left - fr.left + U * 22; oy = nr.top - fr.top + nr.height * .55;
+          sp.forEach((s) => { const r = cells[s.di].getBoundingClientRect(); s.x = r.left - fr.left + r.width / 2; s.y = r.top - fr.top + r.height / 2; }); }
+        ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        if (t < T0 + SPAN + FLY) { const mo = new Date(y0 + clamp((t - T0) / SPAN) * maxDay * 864e5).getUTCMonth(); months.forEach((m, i) => m.classList.toggle('on', i === mo)); }
+        let live = 0;
+        for (const s of sp) {
+          const k = (t - s.t0) / FLY;
+          if (k < 0) { live++; continue; }
+          if (k >= 1) { if (!s.done) { s.done = true; cells[s.di].classList.add(s.v > 1 ? 'l2' : 'l1'); sum += s.v; landed++; num.textContent = n(Math.min(sum, d.sessions));
+              if (t - lastPluck > 58) { lastPluck = t; SND.pluck(Math.floor(landed / sp.length * 14)); } } continue; }
+          live++;
+          const mx = (ox + s.x) / 2 + s.bend, my = Math.min(oy, s.y) - 50;
+          const P = (q) => { const e = smooth(clamp(q)), a = 1 - e; return [a * a * ox + 2 * a * e * mx + e * e * s.x, a * a * oy + 2 * a * e * my + e * e * s.y]; };
+          const [x1, y1] = P(k), [x0, y0b] = P(k - .16);
+          ctx.strokeStyle = 'rgba(' + ACID_RGB + ',.32)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0, y0b); ctx.lineTo(x1, y1); ctx.stroke();
+          ctx.strokeStyle = '#f7ffb8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, y0b); ctx.lineTo(x1, y1); ctx.stroke();
+          ctx.drawImage(GLOW, x1 - 9, y1 - 9, 18, 18);
+        }
+        if (!live) { ctx.clearRect(0, 0, W, H); paint = null; }
+      };
+      at(T0 + SPAN + FLY + 150, () => {
+        months.forEach((m) => m.classList.remove('on')); num.textContent = n(d.sessions);
+        anim(num, [{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 700 }); split(num); shake(6); leak(.3, 1100); SND.boom(); vib([10, 40, 10]);
+        sp.forEach((s, j) => anim(cells[s.di], [{ transform: 'scale(1)' }, { transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 420, delay: j * 5, fill: 'none' }));
+      });
+      rise(el.querySelector('#cl1'), T0 + SPAN + FLY + 450); rise(el.querySelector('#cl2'), T0 + SPAN + FLY + 850);
+    } });
+
+  S.push({ key: 'mix', cls: 'mix', dur: 6200, tx: 'up', html: () => {
+      const tot = classes.reduce((a, [, v]) => a + v, 0);
+      return `<div class="pad"><div class="kick">Scene 02 · The mix</div>
+        <div class="stack">${classes.map(([k, v]) => `<div class="w"><span class="disp" data-s="${Math.max(.3, Math.sqrt(v / tot))}">${clsName(k)}</span><span class="n"><b>${Math.round(v / tot * 100)}%</b>${v}</span></div>`).join('')}</div>
+        <div class="split">${classes.map(([, v]) => `<i style="flex:${v}"></i>`).join('')}</div>
+        <p class="line hide">${esc(mixLine)}</p></div>`; },
+    enter(el) {
+      rise(el.querySelector('.kick'), 100);
+      el.querySelectorAll('.stack .w').forEach((w, i) => {
+        const s = w.querySelector('.disp'); s.style.fontSize = (U * 64 * +s.dataset.s) + 'px';
+        if (s.scrollWidth > film.clientWidth - U * 30) s.style.fontSize = (parseFloat(s.style.fontSize) * (film.clientWidth - U * 30) / s.scrollWidth) + 'px';
+        slam(w, 450 + i * 360, 1.7);
+        at(450 + i * 360 + 250, () => { shake(i ? 3 : 7); SND.thud(); vib(i ? 6 : 14); if (!i) split(s); });
+      });
+      const after = 450 + classes.length * 360;
+      el.querySelectorAll('.split i').forEach((b, i) => anim(b, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 700, delay: after + 150 + i * 120 }));
+      rise(el.querySelector('.line'), after + 550);
+    } });
+
+  if (d.usual) S.push({ key: 'slot', cls: 'slot', dur: 7000, tx: 'up', html: () => {
+      const row = (txt, cls = '') => `<div class="r">${[...txt.toUpperCase()].map((ch) => ch === ' ' ? '<span class="flap sp"></span>' : ch === ':' ? '<span class="flap colon"><span>:</span></span>' : `<span class="flap ${cls}" data-c="${esc(ch)}"><span> </span></span>`).join('')}</div>`;
+      return `${bg('slot')}<div class="shade"></div>
+        <div class="pad"><div class="kick">Scene 03 · Your slot</div>
+          <div class="board">${row(d.usual.day.slice(0, 3) === 'Wed' ? 'WEDS' : d.usual.day.slice(0, 3))}${row(d.usual24, 'acidf')}</div>
+          <p class="line hide">${d.usual.times} times, same slot.</p><p class="sub hide">The coaches knew when to expect you.</p></div>`; },
+    enter(el) {
+      kenburns(el.querySelector('.bg'), 1.0, 1.18, 8000);
+      rise(el.querySelector('.kick'), 100);
+      const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; let lastClack = -99, end = 0;
+      el.querySelectorAll('.flap[data-c]').forEach((f, i) => {
+        const sp = f.querySelector('span'); const target = f.dataset.c; const cycles = 7 + i * 2;
+        end = Math.max(end, 700 + i * 60 + cycles * 62);
+        for (let k = 0; k <= cycles; k++) at(700 + i * 60 + k * 62, () => {
+          sp.textContent = k === cycles ? target : CH[Math.floor(Math.random() * CH.length)];
+          f.classList.remove('tick'); void f.offsetWidth; f.classList.add('tick');
+          if (clock - lastClack > 45) { lastClack = clock; SND.clack(); }
+        });
+      });
+      at(end + 40, () => { vib(10); SND.thud(); shake(3); });
+      rise(el.querySelector('.line'), end + 250); rise(el.querySelector('.sub'), end + 600);
+    } });
+
+  if (d.early) S.push({ key: 'early', cls: 'early', dur: 6800, tx: 'up', html: () => `
+      <div class="sky"></div><div class="stars" id="stars"></div><div class="dawn" id="dawn"></div><div class="sun" id="sun"></div>
+      ${skyline()}<div class="ground"></div>
+      <div class="pad"><div class="kick">Scene 04 · Before the sun</div>
+        <div class="clock" id="clk">04:30</div>
+        <div class="foot"><div class="disp acid" style="font-size:calc(var(--u)*30)" id="ecount">0</div>
+          <p class="line">sessions before ${esc(B.earlyLabel || '8am')}.</p><p class="sub hide">${TOWN ? `Most of ${TOWN} was still asleep.` : 'Most people were still asleep.'}</p></div></div>`,
+    enter(el) {
+      const st = el.querySelector('#stars'), W = film.clientWidth, H = film.clientHeight; let sh = [];
+      for (let k = 0; k < 46; k++) sh.push(`${(Math.random() * W).toFixed(0)}px ${(Math.random() * H * .55).toFixed(0)}px 0 ${(Math.random() * .6).toFixed(1)}px rgba(255,255,255,${(.25 + Math.random() * .6).toFixed(2)})`);
+      st.style.boxShadow = sh.join(',');
+      anim(st, [{ opacity: 1 }, { opacity: .12 }], { duration: 5200, delay: 600, easing: 'linear' });
+      anim(el.querySelector('#dawn'), [{ opacity: 0 }, { opacity: 1 }], { duration: 5200, delay: 800, easing: 'linear' });
+      anim(el.querySelector('#sun'), [{ transform: 'translate(-50%, 30%)', opacity: .15 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { duration: 5800, delay: 400, easing: 'cubic-bezier(.3,.5,.2,1)' });
+      anim(el.querySelector('.skyline .lit'), [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: .25, offset: .35 }, { opacity: 1, offset: .5 }, { opacity: 1 }], { duration: 700, delay: 1300, easing: 'linear' });
+      at(1400, () => { SND.clack(); SND.sparkle(); vib(6); });
+      rise(el.querySelector('.kick'), 100);
+      const end = Math.min(to24(d.earliest) || 360, 7 * 60 + 59), clk = el.querySelector('#clk');
+      tween(300, 2800, (k) => { const m = Math.round(270 + (end - 270) * ease(k)); clk.innerHTML = hhmm(m).replace(':', '<b>:</b>'); });
+      rise(el.querySelector('.foot'), 1900);
+      counter(el.querySelector('#ecount'), d.early, 2000, 1500);
+      at(3500, () => { SND.thud(); shake(3); });
+      rise(el.querySelector('.sub'), 3700);
+    } });
+
+  S.push({ key: 'long', cls: 'long', dur: 8200, tx: 'wipe', html: () => {
+      const max = Math.max(1, ...d.weeks);
+      const sw = d.streakDays ? [Math.floor(d.streakDays[0] / 7), Math.floor(d.streakDays[1] / 7)] : null;
+      const bars = d.weeks.map((v) => `<i class="${v === 0 ? 'z' : ''}" style="height:${Math.max(2, v / max * 100)}%"></i>`).join('');
+      const br = sw ? `<div class="bracket" style="left:${sw[0] / 53 * 100}%;width:${(sw[1] - sw[0] + 1) / 53 * 100}%"></div><div class="blabel hide" style="${sw[0] > 30 ? `right:${(52 - sw[1]) / 53 * 100}%` : `left:${sw[0] / 53 * 100}%`}">Longest run</div>` : '';
+      return `<div class="pad"><div class="kick">Scene 05 · The long game</div>
+        ${d.streak ? `<div class="disp head"><span class="acid" id="wk">0 weeks.</span><br><span class="hide" id="nm">Not one missed.</span></div>`
+                   : `<div class="disp head">${d.weeksTrained} weeks<br><span class="acid">on the board.</span></div>`}
+        <div class="weeks" data-a="${sw ? sw[0] : -1}" data-b="${sw ? sw[1] : -1}">${br}${bars}</div>
+        <div class="axis">${MON.map((m) => `<span>${m[0]}</span>`).join('')}</div>
+        <p class="sub hide" style="margin-top:22px">Best month: <b style="color:var(--paper)">${esc(d.bestMonth.name)}</b>, ${d.bestMonth.sessions} sessions.${d.streak ? ' And the hardest part of any plan is the boring middle. You did the boring middle.' : ''}</p></div>`; },
+    enter(el) {
+      rise(el.querySelector('.kick'), 100); rise(el.querySelector('.head'), 250, 30);
+      const all = [...el.querySelectorAll('.weeks i')];
+      all.forEach((b, i) => anim(b, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 600, delay: 700 + i * 24 }));
+      const wkEl = el.querySelector('#wk'), a = +el.querySelector('.weeks').dataset.a, b = +el.querySelector('.weeks').dataset.b;
+      if (wkEl && a >= 0) {
+        const run = all.slice(a, b + 1), len = run.length, stepMs = Math.min(95, 1900 / len), T = 2300;
+        anim(el.querySelector('.bracket'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: len * stepMs, delay: T, easing: 'linear' });
+        fade(el.querySelector('.blabel'), T, 300);
+        run.forEach((bar, j) => at(T + j * stepMs, () => { bar.classList.add('s'); const wn = Math.max(1, Math.round((j + 1) / len * d.streak)); wkEl.textContent = `${wn} week${wn === 1 ? '' : 's'}.`; SND.pluck(Math.floor(j / len * 14)); }));
+        at(T + len * stepMs + 90, () => { wkEl.textContent = `${d.streak} weeks.`; split(wkEl); shake(6); SND.boom(); vib([12, 30, 12]); slam(el.querySelector('#nm'), 0, 1.5, 380); });
+        rise(el.querySelector('.sub'), T + len * stepMs + 800);
+      } else rise(el.querySelector('.sub'), 2600);
+    } });
+
+  if (d.coach) S.push({ key: 'coach', cls: 'coach', dur: 6600, tx: 'up', html: () => {
+      const others = (d.coaches || []).filter((c) => c.name !== d.coach.name);
+      const otherLine = others.length ? `Plus ${others.map((c) => `${esc(c.name)} (${c.n})`).join(' and ')}.` : '';
+      return `${bg('plates')}<div class="shade"></div>
+        <div class="pad"><div class="kick">Scene 06 · In your corner</div>
+          <div class="disp cname" style="margin-top:18px">${esc(d.coach.name.toUpperCase())}<span class="fill">${esc(d.coach.name.toUpperCase())}</span></div>
+          <div class="disp times">× ${d.coach.sessions}</div>
+          <p class="line hide" style="margin-top:22px">${d.coach.sessions} sessions together.<br>That’s a lot of “one more rep”.</p>
+          ${otherLine ? `<p class="sub hide" style="margin-top:10px">${otherLine}</p>` : ''}</div>`; },
+    enter(el) {
+      anim(el.querySelector('.bg'), [{ transform: 'scale(1.2) rotate(-3deg)' }, { transform: 'scale(1.05) rotate(0deg)' }], { duration: 8000, easing: 'linear' });
+      rise(el.querySelector('.kick'), 100);
+      const cn = el.querySelector('.cname'); fit(cn, U * 62);
+      anim(cn, [{ opacity: 0, letterSpacing: '.2em' }, { opacity: 1, letterSpacing: '-.005em' }], { duration: 1200, delay: 250 });
+      anim(el.querySelector('.fill'), [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1100, delay: 1300, easing: 'cubic-bezier(.6,0,.2,1)' });
+      at(1300, () => SND.riser(1.05));
+      at(2400, () => { vib(12); SND.boom(); shake(6); split(el.querySelector('.fill')); });
+      rise(el.querySelector('.times'), 1500, 30);
+      el.querySelectorAll('.line, .sub').forEach((p, i) => rise(p, 2700 + i * 400));
+    } });
+
+  if (d.steps) {
+    const ALL = (B.places || []).map((p) => [Number(p[0]), esc(p[1]), p[2] ? esc(p[2]) : null]);   // [road miles from the gym's town, name, optional wording for the "Further than ..." line]
+    const hit = ALL.filter(([m]) => m <= d.steps.miles); const goal = ALL.find(([m]) => m > d.steps.miles);
+    const stops = [[0, HOME]].concat(hit.slice(-4)).concat(goal ? [goal] : []);
+    const lastHit = hit.length ? hit[hit.length - 1] : null;
+    S.push({ key: 'steps', cls: 'steps', dur: 7600, tx: 'wipe', html: () => `
+      <div class="pad"><div class="kick">Scene 07 · Out there${d.steps.since ? ' · since ' + esc(d.steps.since) : ''}</div>
+        <div class="disp big" id="snum" style="margin-top:12px">0</div><div class="disp" style="font-size:calc(var(--u)*8)">steps</div>
+        <div class="route"><div class="rail"></div><div class="done" id="done"></div>
+          ${stops.map(([m, nm], i) => `<div class="stop${goal && nm === goal[1] ? ' goal' : ''}" data-i="${i}" style="bottom:${4 + i / (stops.length - 1) * 92}%"><i></i><span>${nm}${m && nm.length < 30 ? `<em>${m} MI</em>` : ''}</span></div>`).join('')}
+          <div class="me" id="me"></div></div>
+        <p class="line hide">About ${n(d.steps.miles)} miles on foot.</p>
+        <p class="sub hide">${lastHit ? `Further than ${lastHit[2] || HOME + ' to ' + lastHit[1]}.` : 'Every one of them counted.'}</p></div>`,
+      enter(el) {
+        rise(el.querySelector('.kick'), 100);
+        counter(el.querySelector('#snum'), d.steps.steps, 300, 3600);
+        const segs = stops.length - 1;
+        const lastI = stops.findIndex(([, nm]) => lastHit && nm === lastHit[1]);
+        const frac = goal ? (lastI < 0 ? 0 : lastI) + ((d.steps.miles - (lastHit ? lastHit[0] : 0)) / (goal[0] - (lastHit ? lastHit[0] : 0))) * .7 : segs;
+        const pos = (4 + Math.min(segs, frac) / segs * 92);
+        const me = el.querySelector('#me'), done = el.querySelector('#done'), st = el.querySelectorAll('.stop');
+        tween(500, 3600, (k) => { const p = 4 + (pos - 4) * ease(k); me.style.bottom = p + '%'; done.style.height = (p - 4) + '%';
+          st.forEach((s, i) => { if (!s.classList.contains('goal') && (4 + i / segs * 92) <= p + .5) { if (!s.classList.contains('hit')) { s.classList.add('hit'); if (i) { vib(6); SND.pluck(2 + i * 2); } } } }); });
+        at(4150, () => { SND.thud(); shake(3); });
+        rise(el.querySelector('.line'), 4300); rise(el.querySelector('.sub'), 4700);
+      } });
+  }
+
+  if (d.food || d.app) S.push({ key: 'app', cls: 'app', dur: 5600, tx: 'up', html: () => `
+      <div class="pad"><div class="kick">Scene 08 · The bit nobody sees</div>
+        <div class="duo">
+          ${d.food ? `<div><div class="disp v acid" id="fv">0</div><div class="k">days of food logged</div><div class="ticks${d.food > 180 ? ' many' : ''}">${'<i></i>'.repeat(Math.min(d.food, 366))}</div></div>` : ''}
+          ${d.app ? `<div><div class="disp v" id="av">0</div><div class="k">app workouts ticked off</div><div class="ticks w">${'<i></i>'.repeat(Math.min(d.app, 180))}</div></div>` : ''}
+        </div>
+        <p class="line hide">No one claps for this bit.</p><p class="sub hide">It’s where the results come from, though.</p></div>`,
+    enter(el) {
+      rise(el.querySelector('.kick'), 100);
+      el.querySelectorAll('.duo > div').forEach((x, i) => rise(x, 300 + i * 350, 30));
+      if (d.food) counter(el.querySelector('#fv'), d.food, 400, 1600);
+      if (d.app) counter(el.querySelector('#av'), d.app, 750, 1600);
+      el.querySelectorAll('.ticks').forEach((t, ti) => { const its = t.children; [...its].forEach((x, j) => anim(x, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 450 + ti * 350 + j * (1500 / its.length) })); });
+      for (let k = 0; k < 12; k++) at(480 + k * 125, () => SND.tick(1500 + k * 90));
+      rise(el.querySelector('.line'), 2300); rise(el.querySelector('.sub'), 2700);
+    } });
+
+  /* the personal bests they set, if the gym's tracking app gave a count */
+  if (d.records && d.records.times >= 3) {
+    const R = d.records, top = (R.top || []).filter((r) => r.from && r.to > r.from).slice(0, 3);
+    const maxTo = Math.max(1, ...top.map((r) => r.to)); const wt = (x) => String(Math.round(x * 2) / 2);
+    const tEnd = top.length ? 2500 + top.length * 850 + 450 : 2500;
+    S.push({ key: 'records', cls: 'recs', dur: tEnd + 1700, tx: 'up', html: () => `
+      <div class="pad"><div class="kick">Scene 09 · Heavier than before</div>
+        <div class="disp big" id="rn">0</div>
+        <div class="disp what hide">personal best${R.times === 1 ? '' : 's'}</div>
+        ${top.length ? `<div class="rows">${top.map((r) => `<div class="rec hide">
+          <div class="nm"><span>${esc(r.name)}</span><b>+${wt(r.to - r.from)} ${r.unit}</b></div>
+          <div class="bar"><i style="width:${(r.from / maxTo * 100).toFixed(1)}%"></i><u style="left:${(r.from / maxTo * 100).toFixed(1)}%"></u></div>
+          <div class="ft"><span>${wt(r.from)} ${r.unit}</span><span class="to">${wt(r.from)} ${r.unit}</span></div></div>`).join('')}</div>` : ''}
+        <p class="line hide">${R.lifts > 1 ? `Across ${R.lifts} different lifts.` : 'All on the same lift.'}</p>
+        <p class="sub hide">Every one logged in your app. Every one more than you’d done before.</p></div>`,
+      enter(el) {
+        rise(el.querySelector('.kick'), 100);
+        const num = el.querySelector('#rn'); slam(num, 250, 1.5);
+        counter(num, R.times, 350, 1450);
+        const nT = Math.min(R.times, 14); for (let k = 0; k < nT; k++) at(380 + k * (1350 / nT), () => SND.clack());
+        at(1850, () => { SND.thud(); shake(4); vib(14); });
+        rise(el.querySelector('.what'), 1700, 16);
+        el.querySelectorAll('.rec').forEach((row, j) => { const r = top[j], t0 = 2500 + j * 850; rise(row, t0, 20, 500);
+          const u = row.querySelector('u'), to = row.querySelector('.to'), g = (r.to - r.from) / maxTo * 100;
+          tween(t0 + 250, 650, (k) => { u.style.width = (g * ease(k)) + '%'; to.textContent = wt(k >= 1 ? r.to : r.from + (r.to - r.from) * ease(k)) + ' ' + r.unit; });
+          at(t0 + 820, () => { SND.clack(); SND.pluck(3 + j * 2); }); });
+        rise(el.querySelector('.line'), tEnd); rise(el.querySelector('.sub'), tEnd + 400);
+      } });
+  }
+
+  /* every member is a dot. theirs starts at the bottom and climbs past the others */
+  if (d.topPct != null && gym && gym.totals) S.push({ key: 'rank', cls: 'rank', dur: 8200, tx: 'wipe', html: () => `
+      <div class="pad"><div class="kick">Scene 09 · Where you stand</div>
+        <p class="sub" style="margin-top:12px">Every dot is a member of ${GYM}, lined up by sessions.</p>
+        <div class="dots" id="dots"></div>
+        <div class="ahead hide" id="ahead">Ahead of <b id="an">0</b> members</div>
+        <div class="foot hide"><div class="disp pct">Top <span class="acid">${Math.max(1, d.topPct)}%</span></div>
+          <p class="line" style="margin-top:8px">You trained more than ${n(d.rank.beat)} of ${n(d.rank.of)} members.</p></div></div>`,
+    enter(el) {
+      rise(el.querySelector('.kick'), 100); rise(el.querySelector('.sub'), 250);
+      const box = el.querySelector('#dots'); const N = gym.totals.length; const cols = 12, rows = Math.ceil(N / cols);
+      const w = Math.min(film.clientWidth - U * 13, film.clientHeight * .38 * cols / rows); const gap = w / cols; const h = rows * gap;
+      box.style.width = w + 'px'; box.style.height = h + 'px';
+      const ds = Math.max(6, gap * .5), big = ds * 1.6, me = Math.min(N - 1, d.rank.beat);
+      const pos = (i, sz) => [(i % cols) * gap + gap / 2 - sz / 2, (rows - 1 - Math.floor(i / cols)) * gap + gap / 2 - sz / 2];
+      const dots = [];
+      for (let i = 0; i < N; i++) {
+        const e = document.createElement('i'); e.className = 'dot'; e.style.width = e.style.height = ds + 'px';
+        const [l, t] = pos(i, ds); e.style.left = l + 'px'; e.style.top = t + 'px'; box.appendChild(e); dots.push(e);
+        const rx = (Math.random() - .5) * w * 1.4, ry = (Math.random() - .5) * h * 1.4;
+        anim(e, [{ transform: `translate(${rx}px, ${ry}px) scale(.4)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1400, delay: 350 + Math.random() * 550, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+      const you = document.createElement('i'); you.className = 'dot me hide'; you.style.width = you.style.height = big + 'px'; box.appendChild(you);
+      const put = (i) => { const [l, t] = pos(i, big); you.style.left = l + 'px'; you.style.top = t + 'px'; };
+      put(0);
+      const an = el.querySelector('#an'), T = 2400, D = 2000; let last = -1, lastTick = -99;
+      at(T - 150, () => { you.classList.remove('hide'); anim(you, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, fill: 'none' }); });
+      fade(el.querySelector('#ahead'), T - 200, 300);
+      tween(T, D, (k) => { const idx = Math.round(smooth(k) * me); if (idx === last) return;
+        for (let j = last + 1; j <= idx; j++) if (j < me) dots[j].classList.add('p');
+        last = idx; put(idx); an.textContent = n(idx);
+        if (clock - lastTick > 50) { lastTick = clock; SND.pluck(Math.floor(idx / Math.max(1, me) * 14)); } });
+      at(T + D + 80, () => {
+        dots[me].style.visibility = 'hidden'; an.textContent = n(d.rank.beat);
+        anim(you, [{ transform: 'scale(1)' }, { transform: 'scale(2)' }, { transform: 'scale(1)' }], { duration: 600, fill: 'none' }); vib([12, 30, 12]); SND.boom(); shake(5);
+        const [l, t] = pos(me, big); const tag = document.createElement('span'); tag.className = 'youtag'; tag.textContent = 'YOU';
+        tag.style.left = (l > w * .7 ? l - 42 : l + big + 6) + 'px'; tag.style.top = (t + big / 2 - 10) + 'px';
+        box.appendChild(tag); rise(tag, 0, 8, 400);
+      });
+      rise(el.querySelector('.foot'), T + D + 450);
+    } });
+
+  if (d.since && yearsWith >= 1) S.push({ key: 'since', cls: 'since', dur: 6000, tx: 'up', html: () => {
+      const ys = []; for (let y = d.since; y <= d.year; y++) ys.push(y);
+      return `<div class="pad"><div class="kick">Scene 10 · Est. ${d.since}</div>
+        <div class="ticker"><div class="reel">${ys.map((y) => `<div class="disp">${y}</div>`).join('')}</div></div>
+        <div class="yrs">${ys.map((y) => `<i><b></b><span>’${String(y).slice(2)}</span></i>`).join('')}</div>
+        <p class="line hide">${yearsWith === 1 ? 'Year two, done.' : `${(WORDS[yearsWith] || yearsWith).replace(/^./, (c) => c.toUpperCase())} years of turning up.`}</p>
+        <p class="sub hide">Thank you for every one of them.</p></div>`; },
+    enter(el) {
+      rise(el.querySelector('.kick'), 100);
+      const reel = el.querySelector('.reel'); const k = reel.children.length - 1; const h = reel.children[0].getBoundingClientRect().height;
+      const dur = 600 + k * 260;
+      anim(reel, [{ transform: 'translateY(0)' }, { transform: `translateY(${-k * h}px)` }], { duration: dur, delay: 500, easing: 'cubic-bezier(.5,0,.15,1)' });
+      const yr = el.querySelectorAll('.yrs i'); fade(el.querySelector('.yrs'), 200, 400); at(450, () => yr[0].classList.add('on'));
+      for (let j = 1; j <= k; j++) at(500 + dur * (.25 + .7 * j / k), () => { SND.clack(); SND.pluck(j); yr[j].classList.add('on'); });
+      at(500 + dur + 40, () => { vib(12); SND.boom(); shake(5); split(reel.lastElementChild); });
+      rise(el.querySelector('.line'), 800 + dur); rise(el.querySelector('.sub'), 1200 + dur);
+    } });
+
+  /* the wall, then every session stacks up the screen until the whole thing turns acid */
+  const M = B.motto;
+  if (M) S.push({ key: 'better', cls: 'better', dur: 8600, tx: 'up', html: () => `
+      ${bg('better')}<div class="shade"></div>
+      <p class="line pre hide" id="pre">${esc(M.intro || '')}</p>
+      <div class="stackfill" id="sf"><i></i></div>
+      <div class="tally hide" id="tally">SESSION <b id="tn">001</b> / ${String(d.sessions).padStart(3, '0')}</div>
+      <div class="pad"><div class="fin" id="fin">
+        <p class="line hide" id="b1">${esc(M.lead || 'Every session,')}</p>
+        <div class="disp one hide" id="b2">${esc(M.big)}</div>
+        <div class="disp bt hide" id="b3">${esc(M.word || '')}</div>
+        <div class="disp times hide" id="b4">${n(d.sessions)} times this year.</div>
+        <p class="sub hide" id="b5">${esc(M.outro || '')}</p></div></div>`,
+    enter(el) {
+      const H = film.clientHeight, N = Math.max(5, Math.min(d.sessions, 220)), bh = H / N;
+      const sf = el.querySelector('#sf'), fill = sf.firstElementChild; fill.style.setProperty('--bh', bh + 'px');
+      anim(el.querySelector('.bg'), [{ transform: 'scale(1.04) translateY(5%)' }, { transform: 'scale(1.34) translateY(0)' }], { duration: 4200, easing: 'cubic-bezier(.3,.1,.3,1)' });
+      rise(el.querySelector('#pre'), 500);
+      fit(el.querySelector('#b2'), Math.min(U * 100, H * .3)); fit(el.querySelector('#b3'), U * 40);
+      const T = 2500, D = 1700, tn = el.querySelector('#tn'), tally = el.querySelector('#tally'); let last = 0, lastTick = -99;
+      at(T - 250, () => { fade(tally, 0, 200); anim(el.querySelector('#pre'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); SND.riser(D / 1000 + .25); });
+      tween(T, D, (k) => { const c = Math.max(1, Math.round(k * k * N)); if (c === last) return; last = c;
+        fill.style.height = (c * bh) + 'px'; tn.textContent = String(Math.round(c / N * d.sessions)).padStart(3, '0');
+        if (clock - lastTick > 42) { lastTick = clock; SND.tick(1100 + 2600 * k * k); } });
+      at(T + D + 30, () => {
+        sf.classList.add('full'); tally.style.display = 'none'; film.classList.add('invert');
+        film.querySelector('#flash').animate([{ opacity: .95 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+        SND.boom(); SND.thud(); vib([20, 40, 30]); shake(11, 520);
+        fade(el.querySelector('#b1'), 0, 150);
+        anim(el.querySelector('#b2'), [{ opacity: 0, transform: 'scale(2.3)' }, { opacity: 1, transform: 'none' }], { duration: 330, easing: 'cubic-bezier(.2,.9,.2,1)' });
+      });
+      at(T + D + 330, () => { slam(el.querySelector('#b3'), 0, 1.35, 300); SND.thud(); shake(5); });
+      rise(el.querySelector('#b4'), T + D + 1000, 30);
+      at(T + D + 1050, () => { SND.thud(); vib(10); });
+      rise(el.querySelector('#b5'), T + D + 1900);
+    } });
+
+  /* one dot for every session anyone did in the gym this year. they swarm in and build the logo. then theirs light up */
+  if (gym) S.push({ key: 'together', cls: 'together', dur: 8200, tx: 'up', html: () => `
+      <canvas class="fx"></canvas><div class="dotcap hide" id="dcap">Every dot is one session</div>
+      <div class="pad"><div class="kick">Scene 11 · All of us</div>
+        <p class="line" style="margin-top:10px">This year, ${GYM} trained</p>
+        <div class="disp big" id="gnum">0</div>
+        <div class="disp" style="font-size:calc(var(--u)*9)">times together.</div>
+        <p class="sub hide" style="margin-top:14px">${n(gym.hours)} hours. ${gym.members} members. ${TOWN ? `One gym in ${TOWN}.` : 'One gym.'}</p>
+        <p class="line hide" style="margin-top:10px"><span class="acid">${n(d.sessions)}</span> of those were you.</p></div>`,
+    enter(el) {
+      const { ctx, W, H } = sizeCanvas(el.querySelector('canvas'));
+      const L = getLogoPts(), N = Math.max(600, Math.min(gym.sessions, LITE ? 6500 : 12000));
+      const tw = Math.min(W * .86, H * .34 / L.ar), th = tw * L.ar, x0 = (W - tw) / 2, y0p = Math.max(H * .1, H * .3 - th / 2);
+      el.querySelector('#dcap').style.top = (y0p + th + 14) + 'px';
+      const tx = new Float32Array(N), ty = new Float32Array(N), sx = new Float32Array(N), sy = new Float32Array(N), dl = new Float32Array(N), sz = new Float32Array(N);
+      const R = Math.max(W, H) * .8;
+      for (let p = 0; p < N; p++) { const q = L.pts[Math.floor(Math.random() * L.pts.length)];
+        tx[p] = x0 + (q[0] + (Math.random() - .5) / 320) * tw; ty[p] = y0p + (q[1] + (Math.random() - .5) / 320) * tw;
+        const a = Math.random() * 6.283, rr = R * (.35 + Math.random() * .75); sx[p] = Math.cos(a) * rr; sy[p] = Math.sin(a) * rr; dl[p] = Math.random() * 1300; sz[p] = (1 + Math.random() * .9) * (LITE ? 1.45 : 1); }
+      const M = Math.min(d.sessions, N), mine = Array.from({ length: M }, (_, j) => Math.floor(j * N / M));
+      const T0 = 400, DUR = 1700, TM = 4700; let base = null;
+      paint = (t) => {
+        const g = t - T0; if (g < 0) return;
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+        if (!base) {
+          ctx.fillStyle = 'rgba(243,241,234,.85)'; let all = true;
+          for (let p = 0; p < N; p++) { const k = (g - dl[p]) / DUR; if (k <= 0) { all = false; ctx.fillRect(tx[p] + sx[p], ty[p] + sy[p], sz[p], sz[p]); continue; }
+            if (k >= 1) { ctx.fillRect(tx[p], ty[p], sz[p], sz[p]); continue; }
+            all = false; const q = (1 - k) * (1 - k) * (1 - k), a = q * 1.7, ca = Math.cos(a), sa = Math.sin(a), dx = sx[p] * q, dy = sy[p] * q;
+            ctx.fillRect(tx[p] + dx * ca - dy * sa, ty[p] + dx * sa + dy * ca, sz[p], sz[p]); }
+          if (all) { base = document.createElement('canvas'); base.width = Math.round(W * DPR); base.height = Math.round(H * DPR); const b = base.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+            b.fillStyle = 'rgba(243,241,234,.85)'; for (let p = 0; p < N; p++) b.fillRect(tx[p], ty[p], sz[p], sz[p]); }
+          return;
+        }
+        const m = clamp((t - TM) / 700);
+        ctx.globalAlpha = 1 - .5 * m; ctx.drawImage(base, 0, 0, W, H); ctx.globalAlpha = 1;
+        if (m > 0) { ctx.globalCompositeOperation = 'lighter';
+          for (const p of mine) { const r = (3.6 + 1.6 * Math.sin(t * .004 + p)) * m; ctx.drawImage(GLOW, tx[p] - r, ty[p] - r, r * 2, r * 2); }
+          ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = ACID; for (const p of mine) ctx.fillRect(tx[p] - .6, ty[p] - .6, 2.6, 2.6); }
+      };
+      at(T0, () => SND.riser(2.6));
+      at(T0 + 1300 + DUR - 200, () => { SND.boom(); shake(5); vib(14); leak(.22, 1200); });
+      fade(el.querySelector('#dcap'), 3300, 600);
+      const pc = [...el.querySelectorAll('.pad > *')]; pc.forEach((x, i) => { if (!x.classList.contains('hide')) rise(x, 150 + i * 120); });
+      counter(el.querySelector('#gnum'), gym.sessions, 500, 2800);
+      const hs = el.querySelectorAll('.pad .hide'); rise(hs[0], 3500); rise(hs[1], TM);
+      at(TM + 50, () => { vib(12); SND.sparkle(); SND.thud(); });
+    } });
+
+  /* the ending: what everyone managed between them, one number at a time */
+  const GA = gym && gym.all;
+  if (GA) {
+    const laps = Math.floor((GA.miles || 0) / 24901);   // miles round the equator
+    const mil = (x) => (x >= 1e6 ? (x >= 1e8 ? Math.round(x / 1e6) : (x / 1e6).toFixed(1)) + ' million' : n(x));
+    const rows = [
+      [gym.sessions, 'Sessions', null, n],
+      [gym.hours, 'Hours trained', null, n],
+      GA.stepPeople >= 5 ? [GA.steps, 'Steps', (laps >= 1 ? (laps === 1 ? 'Once' : laps === 2 ? 'Twice' : laps + ' times') + ' round the world' : n(GA.miles) + ' miles on foot') + `. From the ${GA.stepPeople} of us who count them.`, mil] : null,
+      GA.pbs >= 10 ? [GA.pbs, 'Personal bests logged', null, n] : null,
+      GA.early >= 20 ? [GA.early, 'Starts before ' + esc(B.earlyLabel || '8am'), null, n] : null,
+    ].filter(Boolean);
+    const tE = 900 + rows.length * 900 + 500;
+    S.push({ key: 'wedid', cls: 'wedid', dur: tE + 3400, tx: 'up', html: () => `
+      <div class="pad"><div class="kick">Scene 12 · What we did</div>
+        <p class="line hide" id="wl" style="margin-top:10px">Between us, in ${d.year}:</p>
+        <div class="wrows">${rows.map((r) => `<div class="wrow hide"><div class="disp wn">0</div><div class="wl">${r[1]}</div>${r[2] ? `<div class="wnote">${r[2]}</div>` : ''}</div>`).join('')}</div>
+        <p class="line hide" id="wend">You were part of that, ${NAME}.</p></div>`,
+      enter(el) {
+        rise(el.querySelector('.kick'), 100); rise(el.querySelector('#wl'), 300);
+        el.querySelectorAll('.wrow').forEach((row, j) => { const r = rows[j], t0 = 900 + j * 900; rise(row, t0, 18, 450);
+          counter(row.querySelector('.wn'), r[0], t0 + 100, 650, r[3]);
+          at(t0 + 770, () => { SND.thud(); vib(8); shake(j ? 2 : 4); }); });
+        rise(el.querySelector('#wend'), tE); at(tE + 60, () => { SND.sparkle(); vib(12); });
+      } });
+  }
+
+  S.push({ key: 'credits', cls: 'credits', dur: 16000, tx: 'up', html: () => {
+      const coaches = (d.coaches && d.coaches.length ? d.coaches : d.coach ? [d.coach] : []).map((c) => esc(c.name));
+      const rows = [
+        ['Starring', NAME.toUpperCase()],
+        coaches.length ? ['Coached by', coaches.join(' · ').toUpperCase()] : null,
+        ['Filmed on location at', (GYM + (TOWN ? ', ' + TOWN : '')).toUpperCase(), 'small'],
+        ['Sessions', n(d.sessions)],
+        ['Running time', n(d.hours) + ' HOURS'],
+        d.usual ? ['Usual call time', (d.usual.day.slice(0, 3) + ' ' + d.usual24).toUpperCase()] : null,
+        ['Earliest start', d.earliest.toUpperCase()],
+        ['Best month', d.bestMonth.name.toUpperCase()],
+        d.streak ? ['Longest run', d.streak + ' WEEKS'] : null,
+      ].filter(Boolean);
+      return `<div class="roll" id="roll">
+        <div class="disp h">${NAME.toUpperCase()}’S<br>${d.year}</div>
+        ${rows.map(([r, w, s]) => `<div class="role">${r}</div><div class="disp who${s ? ' small' : ''}">${w}</div>`).join('')}
+        ${HAS.team ? `<figure><img src="/film/team.jpg" alt=""><figcaption>${esc(B.teamCaption || B.gym || '').toUpperCase()}</figcaption></figure>` : ''}
+        <p class="thanks">Thank you for this year, ${NAME}.<br>${esc(B.thanksFrom || 'From the whole team.')}</p>
+        <div class="disp end acid">See you<br>in ${d.year + 1}</div>
+      </div>`; },
+    enter(el) {
+      const roll = el.querySelector('#roll');
+      const run = () => { const Hh = roll.offsetHeight + film.clientHeight * .55;
+        anim(roll, [{ transform: 'translateY(0)' }, { transform: `translateY(${-Hh}px)` }], { duration: 15200, delay: 200, easing: 'linear' }); };
+      const img = roll.querySelector('img'); !img || img.complete ? run() : (img.onload = img.onerror = run);
+    } });
+
+  S.push({ key: 'poster', cls: 'poster', dur: null, tx: 'flash', html: () => `
+      <canvas class="fx"></canvas>
+      <div class="pad">
+        <div class="cardwrap" id="cw"><img class="card" id="card" src="/c/${code}.png" alt="Your ${d.year} at ${GYM}"><i class="glare"></i></div>
+        <button class="btn" id="share">Share to your Story</button>
+        <p class="hint">${IG ? `Tag <b>${IG}</b> so we can see it` : ''}</p>
+        <button class="btn ghost" id="again">Watch again</button>
+      </div>`,
+    enter(el) {
+      const cw = el.querySelector('#cw'), { ctx, W, H } = sizeCanvas(el.querySelector('canvas'));
+      anim(cw, [{ opacity: 0, transform: 'perspective(900px) translateY(60px) scale(.86) rotateX(24deg)' }, { opacity: 1, transform: 'perspective(900px) translateY(0) scale(1) rotateX(0deg)' }], { duration: 1000, delay: 150, easing: 'cubic-bezier(.2,.9,.2,1.05)', fill: 'backwards' });
+      rise(el.querySelector('#share'), 800); rise(el.querySelector('.hint'), 950); rise(el.querySelector('#again'), 1100);
+      el.querySelector('#again').onclick = () => go(0);
+      el.querySelector('#share').onclick = share;
+      /* tilt it with a finger and the light moves across it */
+      let touch = false, trx = 0, tryy = 0, rx = 0, ry = 0;
+      const aim = (e) => { const r = cw.getBoundingClientRect(); const px = clamp((e.clientX - r.left) / r.width), py = clamp((e.clientY - r.top) / r.height); tryy = (px - .5) * 30; trx = -(py - .5) * 22; };
+      cw.addEventListener('pointerdown', (e) => { touch = true; aim(e); });
+      cw.addEventListener('pointermove', (e) => { if (touch || e.pointerType === 'mouse') { touch = true; aim(e); } });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cw.addEventListener(ev, () => { touch = false; }));
+      const ps = []; for (let k = 0; k < 90; k++) { const a = Math.random() * 6.283, v = 180 + Math.random() * 620; ps.push({ a, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, r: 3 + Math.random() * 7, life: .8 + Math.random() * .9 }); }
+      at(260, () => { SND.sparkle(); SND.boom(); vib([10, 30, 20]); });
+      paint = (t) => {
+        if (!touch) { trx = Math.sin(t / 1700) * 5; tryy = Math.cos(t / 2300) * 9; }
+        rx += (trx - rx) * .12; ry += (tryy - ry) * .12;
+        cw.style.setProperty('--rx', rx.toFixed(2) + 'deg'); cw.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+        cw.style.setProperty('--gx', (50 - ry * 2.6).toFixed(1) + '%'); cw.style.setProperty('--gy', (30 + rx * 2.6).toFixed(1) + '%');
+        const g = (t - 260) / 1000;
+        if (g > 0 && g < 2) { ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+          for (const p of ps) { const k = g / p.life; if (k >= 1) continue; const x = W / 2 + p.vx * g * (1 - .25 * g), y = H * .4 + p.vy * g + 420 * g * g; ctx.globalAlpha = (1 - k) * .9; ctx.drawImage(GLOW, x - p.r, y - p.r, p.r * 2, p.r * 2); }
+          ctx.globalAlpha = 1; } else if (g >= 2 && g < 2.2) ctx.clearRect(0, 0, W, H);
+      };
+    } });
+
+  /* ---------- shell ---------- */
+  const noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'); const im = x.createImageData(160, 160);
+    for (let k = 0; k < im.data.length; k += 4) { const v = Math.random() * 255; im.data[k] = im.data[k + 1] = im.data[k + 2] = v; im.data[k + 3] = 255; } x.putImageData(im, 0, 0); return c.toDataURL(); })();
+  film.innerHTML = `<div class="bars">${S.slice(1).map(() => '<i><b></b></i>').join('')}</div>
+    <div class="slate"><span class="rec">${NAME} · ${d.year}</span><span id="sc"></span></div>
+    <button class="mute${SND.on ? '' : ' off'}" id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19.2 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg><span class="ask">Tap for sound</span></button>
+    <canvas class="fx" id="dust"></canvas><div class="leak" id="leak"></div>
+    <div class="vig"></div><div class="grain" style="background-image:url(${noise})"></div>
+    <div class="door l" id="dl"></div><div class="door r" id="dr"></div><div class="seam" id="seam"></div>
+    <div class="flash" id="flash"></div><div class="wipe" id="wipe"></div>
+    <div class="next"><i></i><span>Swipe up</span></div>
+    <div class="saveimg" id="save"><img src="/c/${code}.png" alt="Your ${d.year} at ${GYM}"><p>Press and hold the picture, then tap Save to Photos.</p><p class="sub" style="margin:0;font-size:15px">Then add it to your Story${IG ? ' and tag ' + IG : ''}.</p><button class="btn ghost" id="closeSave">Done</button></div>`;
+
+  /* dust in the light: a few soft motes drifting up through every scene */
+  const dustC = film.querySelector('#dust'); let dctx, DW = 0, DH = 0; const motes = [];
+  let lastW = 0, lastH = 0, rzT = 0;
+  const setU = () => { U = film.clientWidth / 100; film.style.setProperty('--u', U + 'px'); const s = sizeCanvas(dustC); dctx = s.ctx; DW = s.W; DH = s.H; };
+  setU(); lastW = film.clientWidth; lastH = film.clientHeight;
+  addEventListener('resize', () => { setU(); clearTimeout(rzT); rzT = setTimeout(() => {
+    const w = film.clientWidth, h = film.clientHeight, dw = Math.abs(w - lastW), dh = Math.abs(h - lastH); if (dw < 2 && dh < 2) return; lastW = w; lastH = h;
+    if (DEBUG || i < 0) return;
+    if (i === 0) { const t = film.querySelector('#tname'); if (t) fit(t, U * 92); return; }
+    if (dw > 2 || clock < 1500 || S[i].key === 'poster') render(i, 0);   // turned the phone, or Android just went full screen: draw this scene again at the new size
+  }, 180); });
+  for (let k = 0; k < 26; k++) motes.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 9, vy: 5 + Math.random() * 16, ph: Math.random() * 6.283, a: .05 + Math.random() * .2 });
+  function drawDust(dt) {
+    if (LITE || !dctx) return;
+    dctx.clearRect(0, 0, DW, DH);
+    for (const m of motes) { m.y -= m.vy * dt / 1000 / DH; m.ph += dt * .0007; m.x += Math.sin(m.ph) * .00018; if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); }
+      dctx.globalAlpha = m.a; dctx.drawImage(GLOW, m.x * DW - m.r, m.y * DH - m.r, m.r * 2, m.r * 2); }
+    dctx.globalAlpha = 1;
+  }
+
+  const bars = [...film.querySelectorAll('.bars b')];
+  let layer = null; const anchor = film.querySelector('#dust');   // scenes go in just before the dust layer
+  let i = -1, playing = false;
+  const DEBUG = !!QS.get('s');
+
+  /* camera shake and a light leak, for the moments that should land */
+  function shake(mag = 5, dur = 360) { const el = layer; if (!el) return; const k = []; for (let j = 0; j < 8; j++) { const f = 1 - j / 8; k.push({ translate: `${((Math.random() * 2 - 1) * mag * f).toFixed(1)}px ${((Math.random() * 2 - 1) * mag * f).toFixed(1)}px` }); } k.push({ translate: '0px 0px' }); const a = el.animate(k, { duration: dur, easing: 'linear' }); a.t0 = clock; }
+  function leak(peak = .4, dur = 1000) { const a = film.querySelector('#leak').animate([{ opacity: 0, transform: 'translateX(-28%) rotate(8deg)' }, { opacity: peak, offset: .3 }, { opacity: 0, transform: 'translateX(28%) rotate(8deg)' }], { duration: dur, easing: 'ease-out' }); a.t0 = clock; }
+
+  const EASE = 'cubic-bezier(.7,0,.2,1)';
+  function render(k, dir) {
+    const sc = S[k], cur = layer;
+    const dragY = (cur && cur.style.transform) || 'translateY(0px)';
+    /* a brand-new element for every scene. The old one is taken off the page once it has slid away. Some Android browsers leave a finished
+       slide-away stuck on an element that gets used again, which showed as black or dimmed scenes on some Android phones. */
+    const back = document.createElement('div'); back.className = 'scene ' + sc.cls; back.innerHTML = sc.html(); back.style.zIndex = 3;
+    film.querySelectorAll('.scene').forEach((x) => { if (x !== cur) x.remove(); });
+    film.insertBefore(back, anchor); if (cur) cur.style.zIndex = 2;
+    jobs = []; tweens = []; clock = 0; paint = null; layer = back;
+    film.classList.remove('invert', 'can-next');
+    const kk = back.querySelector('.kick'); if (kk) kk.textContent = kk.textContent.replace(/^Scene \d+/, 'Scene ' + String(k).padStart(2, '0'));
+    try { sc.enter(back); } catch (e) { console.error(e); paint = null; back.getAnimations({ subtree: true }).forEach((a) => a.cancel()); back.querySelectorAll('.hide').forEach((x) => x.classList.remove('hide')); }
+    back.querySelectorAll('.disp').forEach((e) => {   // safety net: big type may never run off the side, whatever the phone does to fonts
+      if (e.closest('.roll, .ticker, .flap') || !e.clientWidth) return;
+      if (e.scrollWidth > e.clientWidth + 2) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * e.clientWidth / e.scrollWidth * .97) + 'px'; });
+    const drop = (ms) => { if (cur) setTimeout(() => cur.remove(), ms); };
+    /* once the move is over, check the new scene really is square on the screen, and put it there if it isn't */
+    const settleScene = (ms) => setTimeout(() => { if (layer !== back) return; if (paused || down) { settleScene(400); return; } try {
+      back.getAnimations().forEach((a) => { if (a.playState === 'finished') a.cancel(); });
+      const fr = film.getBoundingClientRect(), r = back.getBoundingClientRect(), c = getComputedStyle(back);
+      if (Math.abs(r.top - fr.top) > 12 || (c.filter && c.filter !== 'none') || +c.opacity < .99) { back.getAnimations().forEach((a) => a.cancel()); back.style.transform = 'none'; back.style.filter = 'none'; back.style.opacity = '1'; }
+    } catch (e) {} }, ms);
+    const tx = dir === 0 ? 'cut' : dir < 0 ? 'down' : (sc.tx || 'up');
+    if (tx === 'cut' || !cur || DEBUG) { if (cur) cur.remove(); }
+    else if (tx === 'doors') {   // black, a seam of light, and the doors open on the gym
+      cur.remove();
+      const o = { duration: 1250, easing: 'cubic-bezier(.75,0,.15,1)' };
+      film.querySelector('#dl').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: .18 }, { transform: 'translateX(-101%)' }], o);
+      film.querySelector('#dr').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: .18 }, { transform: 'translateX(101%)' }], o);
+      film.querySelector('#seam').animate([{ opacity: 0, transform: 'scaleX(1)' }, { opacity: 1, transform: 'scaleX(1)', offset: .16 }, { opacity: .9, transform: 'scaleX(26)', offset: .5 }, { opacity: 0, transform: 'scaleX(140)' }], { duration: 1250, easing: 'ease-in' });
+      leak(.35, 1500);
+    } else if (tx === 'flash') {
+      film.querySelector('#flash').animate([{ opacity: .85 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+      back.animate([{ transform: 'translateY(6%)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      cur.remove(); settleScene(900);
+    } else if (tx === 'wipe') {   // an acid band sweeps up and the new scene is underneath it
+      film.querySelector('#wipe').animate([{ transform: 'translateY(110%) skewY(-8deg)' }, { transform: 'translateY(-150%) skewY(-8deg)' }], { duration: 760, easing: EASE });
+      back.animate([{ opacity: 0 }, { opacity: 0, offset: .42 }, { opacity: 1, offset: .43 }, { opacity: 1 }], { duration: 760 });
+      cur.animate([{ transform: dragY }, { transform: 'translateY(-14%)' }], { duration: 760, easing: EASE, fill: 'forwards' });
+      drop(780); settleScene(950);
+    } else if (tx === 'down') {
+      back.style.zIndex = 2; cur.style.zIndex = 3;
+      cur.animate([{ transform: dragY }, { transform: 'translateY(100%)' }], { duration: 600, easing: EASE, fill: 'forwards' });
+      back.animate(LITE ? [{ transform: 'translateY(-30%)' }, { transform: 'none' }] : [{ transform: 'translateY(-30%)', filter: 'brightness(.35)' }, { transform: 'none', filter: 'none' }], { duration: 600, easing: EASE });
+      drop(620); settleScene(800);
+    } else {   // slide up, like turning a page of a Story
+      back.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 650, easing: EASE });
+      cur.animate(LITE ? [{ transform: dragY }, { transform: 'translateY(-32%)' }] : [{ transform: dragY, filter: 'brightness(1)' }, { transform: 'translateY(-32%)', filter: 'brightness(.3)' }], { duration: 650, easing: EASE, fill: 'forwards' });
+      drop(670); settleScene(850);
+    }
+    if (dir > 0 && k > 0) { if (tx === 'doors') SND.door(); else if (tx !== 'flash') SND.whoosh(); if (k === 1) SND.boom(); }
+    film.classList.toggle('title-on', sc.key === 'title');
+    film.classList.toggle('poster-on', sc.key === 'poster');
+    film.querySelector('#sc').textContent = k > 0 && sc.key !== 'poster' ? `SC ${String(k).padStart(2, '0')}/${String(S.length - 2).padStart(2, '0')}` : '';
+    bars.forEach((b, j) => { b.style.width = j < k - 1 ? '100%' : '0'; });
+  }
+  let lastGo = 0;
+  function go(k) {
+    k = Math.max(0, Math.min(S.length - 1, k));
+    if (k === i) return false;
+    const dir = k < i ? -1 : 1;
+    if (k === 0) playing = false;
+    hold(false); i = k; lastGo = performance.now(); render(k, dir); return true;
+  }
+  let fsTried = false;
+  let sndTried = false;
+  const start = () => {   // first move: sound comes on, and Android can go properly full screen (iPhone can't, so the page is built edge to edge)
+    playing = true; vib(10); setTimeout(() => { sndTried = true; sndUI(); }, 700);
+    if (!fsTried) { fsTried = true; try { const de = document.documentElement, ua = navigator.userAgent;
+      const inApp = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
+      if (de.requestFullscreen && !inApp && !/iPhone|iPad|iPod/.test(ua) && matchMedia('(pointer: coarse)').matches) { const p = de.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+  };
+  const next = () => { try { SND.unlock(); if (i === 0) start(); } catch (e) {} return go(i + 1); };
+  const prev = () => go(Math.max(i === 0 ? 0 : 1, i - 1));
+
+  function step(dt) {
+    clock += dt;
+    if (jobs.length) { const due = jobs.filter((j) => j.ms <= clock); jobs = jobs.filter((j) => j.ms > clock); due.forEach((j) => { try { j.fn(); } catch (e) { console.error(e); } }); }
+    tweens.forEach((t) => { if (t.done || clock < t.ms) return; const k = Math.min(1, (clock - t.ms) / t.dur); try { t.fn(k); } catch (e) { t.done = true; console.error(e); } if (k >= 1) t.done = true; });
+    if (paint) { try { paint(clock, dt); } catch (e) { paint = null; console.error(e); } }
+    const sc = S[i];
+    if (sc.dur && i > 0) { const k = Math.min(1, clock / sc.dur); if (bars[i - 1]) bars[i - 1].style.width = (k * 100) + '%';
+      if (k >= 1) { if (sc.auto && playing) go(i + 1); else film.classList.add('can-next'); } }
+  }
+  let lastT = performance.now(), frN = 0, frSlow = 0;
+  function frame(now) {
+    const raw = now - lastT, dt = Math.min(100, raw); lastT = now;
+    if (!paused && i >= 1 && !LITE && raw < 400) { frN++; if (raw > 34) frSlow++; if (frN >= 90) { if (frSlow > 36) goLite(); frN = frSlow = 0; } }   // under about 30 frames a second for a stretch: go lite
+    if (!paused && i >= 0) { step(dt); drawDust(dt); }
+    requestAnimationFrame(frame);
+  }
+
+  /* pause everything: the clock, every running animation and the sound */
+  let held = [];
+  const hold = (on) => {
+    if (on === paused) return; paused = on;
+    if (on) { try { held = film.getAnimations({ subtree: true }).filter((a) => a.playState === 'running'); } catch (e) { held = []; } held.forEach((a) => { try { a.pause(); } catch (e) {} }); }
+    else { held.forEach((a) => { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); held = []; }
+    const v = film.querySelector('video'); if (v) on ? v.pause() : v.play().catch(() => {});
+    SND.hold(on);
+  };
+
+  /* swipe up = next, swipe down = back, tap right/left also works, press and hold = pause */
+  let down = null;
+  const live = () => layer;
+  film.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, .saveimg, .cardwrap')) return;
+    if (down) clearTimeout(down.t);
+    const d1 = down = { x: e.clientX, y: e.clientY, at: performance.now(), moved: false, id: e.pointerId };
+    d1.t = setTimeout(() => { if (down === d1 && !d1.moved && i > 0) hold(true); }, 280);   // a press that stays still is a pause; a swipe that starts slowly is not
+  });
+  film.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dy = e.clientY - down.y; down.lx = e.clientX; down.ly = e.clientY;
+    if (!down.moved && Math.abs(dy) > 8) { down.moved = true; hold(false); }
+    if (down.moved && performance.now() - lastGo > 500) {
+      const atEnd = (dy < 0 && i === S.length - 1) || (dy > 0 && i <= 1);
+      live().style.transform = `translateY(${dy * (atEnd ? .12 : .4)}px)`;   // the scene follows your finger
+    }
+  });
+  const release = (e, cancel) => {
+    if (!down) return; const d0 = down; down = null; clearTimeout(d0.t); hold(false);
+    if (cancel && d0.moved && d0.ly != null && Math.abs(d0.ly - d0.y) > 90) cancel = false;
+    const ex = cancel || d0.ly == null || e.type === 'pointerup' ? e.clientX : d0.lx, ey = cancel || d0.ly == null || e.type === 'pointerup' ? e.clientY : d0.ly;
+    const dx = ex - d0.x, dy = ey - d0.y, held = performance.now() - d0.at;
+    const fast = Math.abs(dy) / Math.max(1, held) > .45;
+    let moved = false;
+    if (!cancel && Math.abs(dy) > Math.abs(dx)) {
+      if (dy < -70 || (dy < -25 && fast)) moved = next();
+      else if (dy > 70 || (dy > 25 && fast)) moved = prev();
+    }
+    if (!moved && !cancel && held < 300 && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const r = film.getBoundingClientRect();
+      if (i === 0) moved = next(); else if (i < S.length - 1) moved = (e.clientX - r.left < r.width * .28) ? prev() : next();
+    }
+    const el = live();
+    if (!moved && el.style.transform) { el.animate([{ transform: el.style.transform }, { transform: 'translateY(0)' }], { duration: 350, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); el.style.transform = ''; }
+  };
+  film.addEventListener('pointerup', (e) => release(e, false));
+  film.addEventListener('pointercancel', (e) => release(e, true));
+  document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest('.saveimg')) e.preventDefault(); }, { passive: false });   // stop the page itself scrolling or pull-to-refresh
+  let wheelAt = 0;
+  film.addEventListener('wheel', (e) => { e.preventDefault(); const t = performance.now(); if (t - wheelAt < 700 || Math.abs(e.deltaY) < 25) return; wheelAt = t; e.deltaY > 0 ? next() : prev(); }, { passive: false });
+  film.addEventListener('contextmenu', (e) => { if (!e.target.closest('img')) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); } if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); } });
+  document.addEventListener('visibilitychange', () => hold(document.hidden));
+  film.addEventListener('click', (e) => { if (e.target.closest('#play')) next(); });
+  /* the speaker. If the phone has not let the sound start (iPhone after a swipe), it shows "Tap for sound" and that tap starts it */
+  const muteB = film.querySelector('#mute');
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function sndUI() { muteB.classList.toggle('off', !SND.on); muteB.classList.toggle('need', SND.on && !SND.live && (IOS || sndTried)); }
+  SND.onstate = sndUI; sndUI();
+  muteB.addEventListener('click', () => {
+    if (SND.on && !SND.live) SND.unlock(true);            // sound is wanted but hasn't started: this tap starts it
+    else if (SND.toggle()) SND.unlock(true);              // off -> on is also a clear "yes, play it"
+    sndUI(); setTimeout(sndUI, 350);
+  });
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach((t) => document.addEventListener(t, () => { if (i >= 1 && SND.on && !SND.live) { SND.unlock(); setTimeout(sndUI, 350); } }, { capture: true, passive: true }));
+  film.querySelector('#closeSave').addEventListener('click', () => film.querySelector('#save').classList.remove('on'));
+
+  async function share() {
+    const url = '/c/' + code + '.png', name = String(B.gym || 'my-year').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + d.year + '.png';
+    try {
+      const blob = await fetch(url).then((r) => r.blob());
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    film.querySelector('#save').classList.add('on');   // in-app browsers (Instagram and coaching apps) can't share files: press and hold works everywhere
+  }
+
+  /* warm the cache so scenes never pop in */
+  ['runway', 'slot', 'plates', 'better', 'team'].filter((f) => HAS[f]).map((f) => '/film/' + f + '.jpg').concat('/c/' + code + '.png').forEach((s) => { new Image().src = s; });
+  await (document.fonts && document.fonts.load ? document.fonts.load('100px Anton').catch(() => {}) : 0);
+  await Promise.race([new Promise((r) => { if (logoImg.complete) r(); else logoImg.onload = logoImg.onerror = r; }), new Promise((r) => setTimeout(r, 1500))]);
+
+  window.__bsw = { keys: S.map((x) => x.key), get i() { return i; }, get key() { return S[i].key; }, get clock() { return clock; }, get paused() { return paused; }, get front() { return layer; }, get lite() { return LITE; } };   // read by scripts/test-phones.mjs
+  /* preview only: ?s=<scene key> opens that scene; add &t=<ms> to freeze it at that moment */
+  const dk = DEBUG ? S.findIndex((x) => x.key === QS.get('s')) : -1;
+  go(dk > 0 ? dk : 0);
+  const ft = +QS.get('t');
+  if (DEBUG && ft > 0) {
+    let c = 0; while (c < ft) { const dt = Math.min(16, ft - c); step(dt); c += dt; }
+    drawDust(16);
+    film.getAnimations({ subtree: true }).forEach((a) => { try { a.currentTime = Math.max(0, ft - (a.t0 || 0)); a.pause(); } catch (e) {} });
+    paused = true;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

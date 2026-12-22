@@ -1,0 +1,50 @@
+{
+  "gym": "Example Strength Club",
+  "town": "Leeds",
+  "year": 2026,
+  "instagram": "@examplestrengthclub",
+  "accent": "#E1FF01",
+  "siteUrl": "",
+
+  "thanksFrom": "From Sam, Jo and the whole team.",
+  "teamCaption": "SAM & JO · EXAMPLE STRENGTH CLUB",
+  "lostLinkLine": "Message us and we'll send you a fresh one.",
+  "cardFooter": "Stronger, {sessions} times",
+
+  "classes": [
+    { "label": "PT", "match": ["pt", "personal training", "1-1", "1:1"] },
+    { "label": "Strength", "match": ["strength", "build", "lift"] },
+    { "label": "Conditioning", "match": ["conditioning", "sweat", "hiit", "circuit"] },
+    { "label": "Open Gym", "match": ["open gym"] }
+  ],
+  "notTraining": ["intro", "review", "consult", "assessment", "social", "workshop"],
+  "coachNames": {},
+
+  "timezone": "Europe/London",
+  "currentMembersOnly": true,
+  "leaveOut": [],
+
+  "minSessions": 5,
+  "earlyBefore": 8,
+
+  "home": "Leeds",
+  "places": [
+    [25, "York"],
+    [45, "Manchester"],
+    [75, "Liverpool"],
+    [120, "Birmingham"],
+    [195, "London"],
+    [220, "Edinburgh"],
+    [390, "London and back"],
+    [440, "Edinburgh and back"],
+    [874, "Land's End to John o' Groats", "Land's End to John o' Groats"]
+  ],
+
+  "motto": {
+    "intro": "This is where it happened.",
+    "lead": "Every session,",
+    "big": "ONE",
+    "word": "step forward.",
+    "outro": "That's how a year gets built."
+  }
+}

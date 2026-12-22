@@ -1,0 +1,13 @@
+{
+  "name": "gym-wrapped-kit",
+  "private": true,
+  "type": "module",
+  "description": "A personal year-in-numbers film for every member of a gym. Spreadsheet in, private links out.",
+  "scripts": {
+    "sample": "node scripts/make-sample.mjs && node scripts/import.mjs --sample && node scripts/build.mjs && node scripts/render.mjs",
+    "build": "node scripts/import.mjs && node scripts/build.mjs && node scripts/render.mjs",
+    "preview": "node scripts/serve.mjs 8787",
+    "test": "node scripts/test-phones.mjs --only=320 && node scripts/test-phones.mjs --only=iPhone && node scripts/test-slow-swipe.mjs && node scripts/test-sound.mjs"
+  },
+  "devDependencies": { "puppeteer-core": "^23.0.0" }
+}

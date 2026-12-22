@@ -1,0 +1,129 @@
+---
+name: gym-wrapped
+description: Set up Gym Wrapped for this gym. A personal year-in-numbers film for every member, behind a private link, with a share card for Instagram Stories. Use when the owner types /gym-wrapped, or asks to set up, build, preview, test, upload or refresh their members' films.
+---
+
+# Gym Wrapped
+
+You are helping a gym owner make a personal "year in numbers" film for every member: a swipe-up film on the member's phone, behind a private link, ending in a share card for Instagram Stories. The film is already built and tested. Your job is to set it up for THIS gym, with their data, and get it online.
+
+The owner is not a developer. Talk in plain English. One step at a time: give a step, wait for them, then the next. Never hand them a list of jobs. Read `CLAUDE.md` in the kit folder first: its rules come before anything here.
+
+If `settings.json` still says "Example Strength Club", this is a first run: start at step 1. Otherwise ask what they want to do (see step 10) and pick up from there.
+
+## What's in the folder
+| Path | What it is |
+|---|---|
+| `settings.json` | Everything about the gym: name, town, colour, class names, places, wording |
+| `photos/` | Where the owner drops their own photos and logo, any file names |
+| `data/` | Their session data goes here. `sample-*.csv` is made-up data to try first |
+| `scripts/goteamup.mjs` | For gyms on TeamUp: reads the year's attended sessions with an API token |
+| `scripts/import.mjs` | Session data → `private/members.json`. The column list is at the top of the file |
+| `scripts/build.mjs` | Makes one small file per member in `site/w/` and the list of links in `private/links.csv` |
+| `scripts/render.mjs` | Makes each member's share card picture in `site/c/` |
+| `scripts/serve.mjs` | Local preview on this computer |
+| `scripts/test-*.mjs` | Plays a film right through on pretend phones and reports faults |
+| `scripts/trainerize.mjs` | Optional. Steps, food, app workouts and personal bests from ABC Trainerize |
+| `site/` | The only folder that goes online |
+| `START-HERE.html` | The owner's own guide |
+
+## The steps
+
+### 1. Check the computer
+Needs Node 18 or newer (`node -v`) and Google Chrome. If Node is missing, tell the owner in one line how to install it from nodejs.org and wait. Then run `npm install` in the kit folder.
+
+### 2. Show them the sample first
+Run `npm run sample`, then start the preview (`npm run preview`) and open `http://localhost:8787/<code>` using any file name in `site/w/` (not `gym.json`) as the code. Let them swipe through it. It uses made-up members. Tell them the sample shows every scene, including steps, food and personal bests, and that those three only appear in their own films if they do the optional step 6. Everything else comes from their booking system alone.
+
+### 3. Fill in `settings.json` with them
+Ask one question at a time. Don't show them the file.
+- `gym`, `town`, `year`, `instagram` (with the @).
+- `accent`: one bright colour as a hex code. It must be bright (one scene fills the screen with it, with black text on top). If their brand colour is dark, suggest a brighter version and show them.
+- `thanksFrom`: the sign-off in the credits, e.g. "From Sam, Jo and the whole team."
+- `teamCaption`: caption under the team photo.
+- `cardFooter`: one short line on the share card. `{sessions}` is swapped for their number.
+- `classes`: up to four class types. Look at the class names in their data and group them (do this after step 5 if you have no data yet). `match` is a list of words to look for in the class name. Everything else is counted as "Other".
+- `notTraining`: words that mean a booking wasn't training (intro sessions, consultations, socials, reviews). Those rows are left out.
+- `coachNames`: only if a coach is known by a nickname, e.g. `{"gareth": "Gaz"}`.
+- `home` and `places`: for the steps scene. Work out the road miles from their town to 6 to 9 places members will know, nearest first, ending with something big (for the UK, Land's End to John o' Groats is 874). Each one is `[miles, "Name"]`. A third item replaces the wording "Further than <home> to <name>" when that would read badly.
+- `motto`: the big line near the end. `lead` (small), `big` (one short word or number, huge), `word`, `outro`, and `intro` (shown first, over the `better.jpg` photo). If the gym has no motto, set `"motto": null` and that scene is skipped.
+- `minSessions`: members with fewer sessions than this get no film (5 is sensible).
+- `timezone`: the gym's own time zone, e.g. `Europe/London`.
+- `currentMembersOnly`: for TeamUp. `true` makes films only for people with a live membership today. Ask them which they want.
+- `leaveOut`: emails or full names of members who should not get one.
+- `siteUrl`: leave empty until step 8.
+
+### 4. Photos and logo
+Ask the owner to drop their logo and six or so photos of the gym into the `photos` folder (or drag them into the chat). Any file names. Look at each one yourself, choose which fits which slot, and tell them your picks. Then make the copies below: portrait, about 1080 wide, JPG, under about 400 KB each. Use what the computer has (`sips` on a Mac). Leave their originals alone.
+| File to make | What to use |
+|---|---|
+| `site/assets/logo-white.png` | Their logo in white on a see-through background. If theirs is dark or on a solid block, ask for a white version |
+| `site/film/open.jpg` | Opening shot behind the member's name. The gym at its best |
+| `site/film/open.mp4` | Optional short silent clip for the opening, under 3 MB |
+| `site/film/runway.jpg` | The gym floor, wide |
+| `site/film/slot.jpg` | A class in full swing |
+| `site/film/plates.jpg` | Kit close up: plates, bars, chalk |
+| `site/film/better.jpg` | Their wall, sign or motto. Also sits behind the share card |
+| `site/film/team.jpg` | The coaches. Shown once in the credits |
+All are optional. Without them the film plays on a plain dark background, but it looks far better with them. Check the owner has the right to use each photo and that anyone in them is happy to be in it.
+
+### 5. Their sessions
+Ask which booking system they use.
+
+**TeamUp (goteamup.com).** They only need one thing: an M2M token.
+1. Send them to TeamUp's help guide "Creating a Machine-to-Machine (M2M) Token". They make the token in their own business dashboard.
+2. Copy `.env.example` to `.env` and open it for them. They paste the token after `TEAMUP_TOKEN=` and save. Ask them to type it into the file, not into the chat.
+3. Run `node scripts/goteamup.mjs`. It only reads. It takes two or three minutes and writes `data/sessions.csv` and `data/members.csv`.
+
+**Any other system.** Get an export of every session each member **attended** this year (not booked, not cancelled, not no-shows). Save it in `data/`. Write a small converter script (for example `scripts/convert-export.mjs`) that turns it into `data/sessions.csv` with the columns listed at the top of `scripts/import.mjs`. Don't edit their export by hand, so it can be re-run with a fresh export later. Times must be the gym's own clock time. `data/members.csv` (member, email, joined) is optional and powers the "member since" scene. If the system has an API they would rather connect, that works too: put any key in `.env`, never in a script.
+
+Then run `node scripts/import.mjs` and tell them what it printed in plain English: how many members and sessions, what was left out and why, which class names fell into "Other".
+
+**Then check it against reality.** Ask the owner to name three members they know well. Compare each one's session count with what the booking system shows. If it's wrong, fix it before going further.
+
+### 6. Optional extras from a coaching app
+Tell the owner plainly what they have so far and what this step adds, then let them choose. Don't push it.
+
+**From the booking system alone** every member gets: sessions, favourite classes, usual slot, early starts, longest run, their coach, where they rank, member since, the whole gym's year, the credits and the share card. That is a complete film.
+
+**Add ABC Trainerize (automatic).** Needs API access on their Trainerize plan (they can ask Trainerize if unsure). It adds:
+- Personal bests, for the whole year.
+- Steps, days of food logged and app workouts, for the **last 180 days only**. That is Trainerize's limit, not ours. The film says "since <month>" so the number is honest.
+
+How: they add `TRAINERIZE_GROUP_ID` and `TRAINERIZE_API_TOKEN` to `.env` themselves. Run `node scripts/trainerize.mjs`, then `node scripts/import.mjs` again. It only reads. Their help page: "Using API and Webhooks With ABC Trainerize". Members are matched by email, then exact name; anyone not matched just doesn't get these scenes.
+
+**Steps and food for the whole year (by hand, only if they ask).** The months before the 180-day window are not in the API. They are on each client's own Progress pages in the Trainerize web app (Progress > Steps on the 1-year view; Progress > Nutrition Graphs, one month at a time). With the owner signed in to Trainerize in a browser you can use, you can read those pages one client at a time and put the full-year totals in `data/extras.csv` (leave `steps_from` empty when the steps cover the whole year). Before you start, tell them three things and get a clear yes:
+- It is slow: roughly 40 minutes for 150 clients.
+- Reading pages in bulk is a grey area under Trainerize's terms. It is their account and their decision.
+- You will only read what the pages show them. Never call Trainerize's private app API, never change anything, never sign out.
+Check a handful of clients against the API numbers for the months both cover before trusting the rest. A page can say "No data" for a few seconds before its graph loads, so wait before believing it.
+
+**Any other app.** If it can export totals per member, shape them into `data/extras.csv` (columns at the top of `scripts/import.mjs`).
+
+If they have none of these, skip this step. Those scenes simply don't appear.
+
+### 7. Build, look, test
+`npm run build` makes the films, the links list and every share card. Read the summary to them. Then open three films in the preview with the owner watching: their most regular member, someone in the middle, and someone who joined this year. Then run `npm test` (about six minutes). Fix anything it reports before going on.
+
+### 8. Put it online
+The owner makes their own free Netlify account (steps are in `START-HERE.html`). Then:
+1. `npx netlify-cli login` opens their browser. They click Authorize.
+2. Create a new site for this folder and link it (`npx netlify-cli sites:create`, then `npx netlify-cli link`). Suggest a name like `<gym>-wrapped`. If a command has changed, check `npx netlify-cli --help`.
+3. First do a **draft** upload, which is free: `npx netlify-cli deploy --dir site`. Open the draft address it gives you with one member's code on the end, on the owner's own phone. Check sound (on iPhone they tap "Tap for sound"), the swipe, and the share card.
+4. When they say it's right, ask, then go live: `npx netlify-cli deploy --prod --dir site` (15 credits).
+5. Put the live address in `siteUrl` in `settings.json` and run `node scripts/build.mjs` again. `private/links.csv` now has every member's real link.
+Tell them plainly: the free plan is 300 credits a month, each live upload is 15, and if credits run out the site pauses until next month. So upload as few times as possible.
+
+### 9. Sending
+`private/links.csv` has name, email, sessions and link. The owner sends each member their own link however they normally message members. Each link is personal, so never send one member another's. Offer to draft the message, in the owner's voice, and show it before anything is sent.
+
+### 10. Later
+- **Fresh numbers at the end of December:** run `node scripts/goteamup.mjs` again (or a new export and the converter), `npm run build`, test one film, ask, upload. Codes and links stay the same.
+- **A member asks to be removed:** add them to `leaveOut`, build, ask, upload.
+- **Something looks wrong on a real phone:** ask for the phone model, the browser and a screen recording before changing anything.
+
+## Honest limits
+- The tests use Chrome's engine. They can't copy a real iPhone or every Android. Always check on at least one real iPhone and one real Android before sending.
+- Sound on iPhone only starts after a tap. That's Apple's rule.
+- The share card works from Safari and Chrome. Inside some in-app browsers, sharing falls back to "press and hold to save".
+- Coaches sometimes tick attendance days late. Pull the numbers again just before sending.

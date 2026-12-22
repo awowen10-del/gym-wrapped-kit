@@ -1,0 +1,13 @@
+node_modules/
+private/
+.env
+.netlify/
+.DS_Store
+
+# the gym's own data, photos and built films stay off GitHub
+data/*.csv
+!data/sample-*.csv
+photos/*
+!photos/PUT-PHOTOS-HERE.txt
+site/w/
+site/c/

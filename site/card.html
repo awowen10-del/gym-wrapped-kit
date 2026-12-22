@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Poster</title>
+<style>
+  @font-face { font-family: Anton; src: url(/assets/anton.woff2) format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --acid: #E1FF01; --acid-rgb: 225,255,1; }
+  html, body { width: 1080px; height: 1920px; background: #000; color: #F3F1EA; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .disp { font-family: Anton, Impact, sans-serif; text-transform: uppercase; line-height: .86; }
+  .photo { position: absolute; inset: 0; background: #0b0b0b center 30% / cover; opacity: .32; filter: grayscale(.4); }
+  .fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.2) 18%, rgba(0,0,0,.85) 40%, #000 62%, #000 100%); }
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: .09; mix-blend-mode: screen; }
+  /* Instagram Story safe band: 250px top, 340px bottom */
+  .card { position: absolute; left: 80px; right: 80px; top: 262px; bottom: 352px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .presents { font-size: 22px; letter-spacing: .42em; color: rgba(243,241,234,.8); }
+  .name { color: var(--acid); white-space: nowrap; margin-top: 18px; text-shadow: 0 0 60px rgba(var(--acid-rgb),.25); }
+  .yr { font-size: 70px; letter-spacing: .5em; margin: 10px 0 0 .5em; color: transparent; -webkit-text-stroke: 2px #F3F1EA; }
+  .cal { margin-top: 44px; width: 100%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
+  .col { display: flex; flex-direction: column; gap: 4px; }
+  .col b { font: 600 17px/1 "SF Mono", ui-monospace, Menlo, monospace; color: rgba(243,241,234,.45); margin-bottom: 6px; }
+  .col i { height: 11px; border-radius: 2px; background: rgba(243,241,234,.08); }
+  .col i.x { visibility: hidden; }
+  .col i.f { background: transparent; box-shadow: inset 0 0 0 1px rgba(243,241,234,.08); }
+  .col i.l1 { background: var(--acid); box-shadow: 0 0 10px rgba(var(--acid-rgb),.45); }
+  .col i.l2 { background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.7); }
+  .tag { font-size: 66px; margin-top: 40px; letter-spacing: .01em; }
+  .tag span { color: var(--acid); }
+  .billing { margin-top: 30px; font: 400 25px/1.32 Anton, Impact, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(243,241,234,.62); max-width: 900px; }
+  .billing span { white-space: nowrap; display: inline-block; margin: 0 14px; }
+  .billing em { font-style: normal; color: rgba(243,241,234,.38); font-size: 19px; letter-spacing: .2em; margin-right: 8px; }
+  .foot { margin-top: auto; width: 100%; display: flex; align-items: center; justify-content: space-between; padding-top: 22px; border-top: 1.5px solid rgba(243,241,234,.18); }
+  .foot img { height: 66px; }
+  .foot .h { font: 400 34px/1 Anton, Impact, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .foot .m { font-size: 18px; letter-spacing: .22em; color: rgba(243,241,234,.55); text-align: right; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="photo"></div><div class="fade"></div><canvas id="g" width="540" height="960"></canvas>
+<div class="card" id="card"></div>
+<script>
+(async function () {
+  const code = new URLSearchParams(location.search).get('c');
+  const [d, gym] = await Promise.all([fetch('/w/' + code + '.json').then((r) => r.json()), fetch('/w/gym.json').then((r) => r.json()).catch(() => null)]);
+  const n = (x) => Number(x).toLocaleString('en-GB');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MON = 'JFMAMJJASOND';
+  const B = (gym && gym.brand) || {}, HAS = B.has || {};
+  const ACID = /^#[0-9a-f]{6}$/i.test(B.accent || '') ? B.accent : '#E1FF01';
+  document.documentElement.style.setProperty('--acid', ACID); document.documentElement.style.setProperty('--acid-rgb', [1, 3, 5].map((k) => parseInt(ACID.slice(k, k + 2), 16)).join(','));
+  if (HAS.better) document.querySelector('.photo').style.backgroundImage = 'url(/film/better.jpg)';
+  const GYM = esc(B.gym || ''), TOWN = esc(B.town || '');
+  const y0 = Date.UTC(d.year, 0, 1);
+  const lastDay = gym && gym.updated && gym.updated.startsWith(String(d.year)) ? Math.round((Date.parse(gym.updated) - y0) / 864e5) : 400;
+  let cols = '';
+  for (let m = 0; m < 12; m++) {
+    const dim = new Date(Date.UTC(d.year, m + 1, 0)).getUTCDate(), off = Math.round((Date.UTC(d.year, m, 1) - y0) / 864e5);
+    let c = `<b>${MON[m]}</b>`;
+    for (let day = 0; day < 31; day++) { if (day >= dim) { c += '<i class="x"></i>'; continue; } const i = off + day, v = +d.days[i];
+      c += `<i class="${i > lastDay ? 'f' : v > 1 ? 'l2' : v ? 'l1' : ''}"></i>`; }
+    cols += `<div class="col">${c}</div>`;
+  }
+  const coaches = (d.coaches || []).map((c) => esc(c.name));
+  const bill = [
+    ['Starring', esc(d.first)],
+    coaches.length ? ['Coached by', coaches.join(' · ')] : null,
+    GYM ? ['Filmed on location at', GYM + (TOWN ? ', ' + TOWN : '')] : null,
+    d.usual ? ['Usual call time', d.usual.day.slice(0, 3) + ' ' + d.usual24] : null,
+    d.streak ? ['Longest run', d.streak + ' weeks'] : null,
+    d.topPct != null ? ['Top', Math.max(1, d.topPct) + '% of the gym'] : null,
+    d.steps ? [d.steps.since ? 'Steps since ' + esc(d.steps.since) : 'Steps this year', n(d.steps.steps)] : null,
+  ].filter(Boolean);
+  document.getElementById('card').innerHTML = `
+    <div class="presents mono">${GYM.toUpperCase()} PRESENTS</div>
+    <div class="disp name" id="nm">${esc(d.first)}</div>
+    <div class="disp yr">${d.year}</div>
+    <div class="cal">${cols}</div>
+    <div class="disp tag"><span>${n(d.sessions)}</span> sessions · <span>${n(d.hours)}</span> hours</div>
+    <div class="billing">${bill.map(([k, v]) => `<span><em>${k}</em>${v}</span>`).join(' ')}</div>
+    <div class="foot">${HAS.logo ? '<img src="/assets/logo-white.png" alt="">' : '<span></span>'}<div class="h">${esc(B.cardFooter || '{sessions} sessions').replace('{sessions}', n(d.sessions))}</div><div class="m mono">${esc(B.instagram || '').toUpperCase()}</div></div>`;
+  // grain
+  const g = document.getElementById('g').getContext('2d'); const im = g.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  await document.fonts.ready;
+  const nm = document.getElementById('nm'); nm.style.fontSize = '100px';
+  nm.style.fontSize = Math.min(360, Math.floor(100 * 920 / nm.scrollWidth)) + 'px';
+  const t = document.querySelector('.tag'); if (t.scrollWidth > 920) t.style.fontSize = Math.floor(66 * 920 / t.scrollWidth) + 'px';
+  const f = document.querySelector('.foot .h'); if (f.scrollWidth > 560) f.style.fontSize = Math.floor(34 * 560 / f.scrollWidth) + 'px';
+  await Promise.all([...document.images].map((im2) => im2.complete ? 0 : new Promise((r) => { im2.onload = im2.onerror = r; })));
+  if (HAS.better) await new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = '/film/better.jpg'; });
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
