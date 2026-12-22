@@ -18,6 +18,7 @@ They pasted one line that asked you to download the kit and set it up. Carry str
 - **Ask before every upload to Netlify.** Say what will go up. A live upload costs the owner 15 of their 300 free monthly credits.
 - **Never send anything to members yourself.** You make the list of links. The owner sends them. If they ask you to write the message, show the exact words and wait for a yes.
 - **Read only.** The TeamUp and Trainerize scripts only read. Never change anything in the owner's booking system or coaching app.
+- **Their sign-ins are theirs.** If you read Trainerize through a browser (skill step 7), the owner signs in themselves. Never type a password, never sign out, and only look at the pages that step lists.
 - **Don't guess with their numbers.** If something in the data looks odd, show them and ask.
 - **Don't redesign the film.** It has been tested on small and large phones. Change wording through `settings.json`. If you must edit `site/index.html`, run `npm test` afterwards.
 - **Never delete `private/codes.json`.** It holds each member's link code. Lose it and every link changes.

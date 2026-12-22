@@ -25,6 +25,8 @@ If `settings.json` still says "Example Strength Club", this is a first run: star
 | `scripts/serve.mjs` | Local preview on this computer |
 | `scripts/test-*.mjs` | Plays a film right through on pretend phones and reports faults |
 | `scripts/trainerize.mjs` | Optional. Steps, food, app workouts and personal bests from ABC Trainerize |
+| `scripts/trainerize-pages.js` | Optional, Trainerize without a key: runs inside the Trainerize website (owner signed in) and reads each client's steps and food graphs |
+| `scripts/trainerize-pages.mjs` | Turns what was read from those pages into `data/extras.csv` |
 | `site/` | The only folder that goes online |
 | `START-HERE.html` | The owner's own guide |
 
@@ -101,17 +103,35 @@ Tell the owner plainly what they have so far and what this step adds, then let t
 
 **From the booking system alone** every member gets: sessions, favourite classes, usual slot, early starts, longest run, their coach, where they rank, member since, the whole gym's year, the credits and the share card. That is a complete film.
 
-**Add ABC Trainerize (automatic).** Needs API access on their Trainerize plan (they can ask Trainerize if unsure). It adds:
-- Personal bests, for the whole year.
-- Steps, days of food logged and app workouts, for the **last 180 days only**. That is Trainerize's limit, not ours. The film says "since <month>" so the number is honest.
+**ABC Trainerize adds more. There are two ways in. Ask which fits them, and say both plainly.**
 
-How: they add `TRAINERIZE_GROUP_ID` and `TRAINERIZE_API_TOKEN` to `.env` themselves. Run `node scripts/trainerize.mjs`, then `node scripts/import.mjs` again. It only reads. Their help page: "Using API and Webhooks With ABC Trainerize". Members are matched by email, then exact name; anyone not matched just doesn't get these scenes.
+| | A. Their API key | B. Reading the website in a browser |
+|---|---|---|
+| Who can use it | Only gyms on Trainerize's Studio or Enterprise plan, or with their paid FitMetrics add-on. The owner emails help@trainerize.com, asks for API access, signs their API agreement, and is emailed a Group ID and token. Allow a week or more. | Any Trainerize plan. Nothing to ask for. |
+| Personal bests | Yes, whole year | No. The website only shows lifetime totals (the client's Badges page), not this year's. |
+| Steps and days of food logged | Last 180 days only (Trainerize's limit). The film says "since <month>". | Whole year |
+| App workouts | Last 180 days | No |
+| Time | A few minutes | About 40 minutes for 150 clients |
 
-**Steps and food for the whole year (by hand, only if they ask).** The months before the 180-day window are not in the API. They are on each client's own Progress pages in the Trainerize web app (Progress > Steps on the 1-year view; Progress > Nutrition Graphs, one month at a time). With the owner signed in to Trainerize in a browser you can use, you can read those pages one client at a time and put the full-year totals in `data/extras.csv` (leave `steps_from` empty when the steps cover the whole year). Before you start, tell them three things and get a clear yes:
-- It is slow: roughly 40 minutes for 150 clients.
-- Reading pages in bulk is a grey area under Trainerize's terms. It is their account and their decision.
-- You will only read what the pages show them. Never call Trainerize's private app API, never change anything, never sign out.
-Check a handful of clients against the API numbers for the months both cover before trusting the rest. A page can say "No data" for a few seconds before its graph loads, so wait before believing it.
+Most gyms won't have a key, so B is the usual one. A gym with a key can do both: run A first, then B. B keeps the personal bests from A and replaces steps and food with the whole year.
+
+**A. With a key.** They add `TRAINERIZE_GROUP_ID` and `TRAINERIZE_API_TOKEN` to `.env` themselves. Run `node scripts/trainerize.mjs`, then `node scripts/import.mjs` again. It only reads. Their help page: "Using API and Webhooks With ABC Trainerize". Members are matched by email, then exact name; anyone not matched just doesn't get these scenes.
+
+**B. Reading the website.** Tested on Trainerize's web app in December 2026. Before you start, tell the owner three things and get a yes:
+- It is slow: roughly 40 minutes for 150 clients. They can leave it running.
+- Trainerize doesn't offer this as a feature and hasn't said it's OK. You will only look at their own clients' pages through the normal website, a few at a time. It is their account and their decision.
+- You only read. You never change anything, and they sign in themselves. You never see or type their password.
+
+Then:
+1. You need a browser you can drive and they can sign in to (the Claude app's own browser, or Claude in Chrome). If you have neither, say so and stop. Never try to sign in for them or by script.
+2. Open their Trainerize web address (it looks like `yourgym.trainerize.com`). They sign in. Go to **Clients**. The list often opens filtered to one trainer: ask them to press **Clear all** under Filters so every coaching client shows. Scroll to the bottom until no more rows appear.
+3. Read `scripts/trainerize-pages.js` and run the whole file in that page with your browser's JavaScript tool. It adds `window.__gw`. Run `__gw.clients()`. Tell the owner how many clients it found and check that sounds right. Save the lines to `private/tz-clients.txt` (`id|Full Name`).
+4. **Try three clients first.** `__gw.steps([id, id, id], <year>)`, then look at `__gw.state('steps')` every 20 seconds or so until `done` is true. Do the same with `__gw.food(...)` and `__gw.state('food')`. Open one of those clients' Progress > Steps page with the owner and check the number is believable. If all three time out, Trainerize has changed its pages: stop and tell the owner. Don't improvise another way in.
+5. **Then everyone.** Steps in batches of about 50 ids, food in batches of about 25 (food is the slow one: it steps back a month at a time). After each batch, add the lines to `private/tz-steps.txt` and `private/tz-food.txt` so nothing is lost if the session drops. Run again any id whose line ends `TIMEOUT`, `SKIPPED`, `NOARROW` or `ERR`. `SIGNEDOUT` means ask the owner to sign in again.
+6. Run `node scripts/trainerize-pages.mjs`. It writes `data/extras.csv` and lists anything that still needs reading. Then `node scripts/import.mjs` again. Tell the owner how many members got steps and how many got food.
+7. Check three members' numbers with the owner before building.
+
+Rules for B that don't bend: only the Clients list and each client's Steps and Nutrition graph pages. Never call Trainerize's API or the web app's own data addresses from a script or `fetch`. Never raise the number read at once. Never change a setting, message a client or sign out. Client names stay in `private/`. Do it in December or early January: the Steps graph only goes back 12 months, and the merge script will make the film say "since <month>" if January has dropped off.
 
 **Any other app.** If it can export totals per member, shape them into `data/extras.csv` (columns at the top of `scripts/import.mjs`).
 

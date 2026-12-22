@@ -29,10 +29,20 @@ Open `START-HERE.html` in the folder for the full guide.
 | In the film | What it needs |
 |---|---|
 | Sessions, favourite classes, usual slot, early starts, longest run, their coach, where they rank, member since, the whole gym's year, the credits and the share card | Your booking system. Nothing else |
-| Personal bests | Optional. ABC Trainerize, with API access on your plan |
-| Steps, food logging and app workouts | Optional. ABC Trainerize. It only hands over the last 180 days, so the film says "since June" |
+| Steps and days of food logged, whole year | Optional. ABC Trainerize, any plan. Claude reads them off the Trainerize website while you're signed in |
+| Personal bests | Optional. ABC Trainerize, only with an API key from them |
 
-Steps and food for the whole year can be done too, but not automatically. Claude reads each client's Progress page while you're signed in. About 40 minutes for 150 clients, and it's your call under Trainerize's terms.
+### If you use ABC Trainerize
+
+There are two ways to add its numbers. Most gyms will use the first.
+
+**1. Let Claude read the website.** Works on any Trainerize plan. You sign in to Trainerize yourself, and Claude opens each client's Steps and Food pages one after another and notes the numbers. It only looks. About 40 minutes for 150 clients. It gives steps and food logging for the whole year. It can't give personal bests, because the website only shows lifetime totals. Trainerize doesn't offer this as a feature and hasn't said it's OK, so it's your call. Paste this into Claude after it has built your films from your bookings:
+
+> I use ABC Trainerize. Add my clients' steps and food logging for the whole year to the films by reading them from the Trainerize website (the browser way in step 7 of the gym-wrapped skill). Open Trainerize in your browser and let me sign in myself. Only read. Never change anything. Go slowly. Check three clients' numbers with me before you add them.
+
+**2. Ask Trainerize for an API key.** You need their Studio or Enterprise plan, or their paid FitMetrics add-on. Email help@trainerize.com, ask for API access, sign their agreement, and they email you a key. Allow a week or more. It gives personal bests for the whole year, but only the last 180 days of steps and food, so the film says "since June".
+
+You can do both: the key for personal bests, the website for the whole year of steps and food.
 
 ## What you need
 
