@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gym Wrapped: make your members' year into a film</title>
+<meta name="description" content="A personal year-in-numbers film for every member of your gym. Claude sets it up for you in three steps.">
+<style>
+@font-face { font-family: Anton; src: url(anton.woff2) format('woff2'); font-display: swap; }
+:root { --acid: #E1FF01; --ink: #0b0b0b; --paper: #F3F1EA; --line: #dcd9cf; --dim: #5d5a52; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.hero { background: var(--ink); color: var(--paper); padding: 56px 24px 40px; }
+.wrap { max-width: 760px; margin: 0 auto; }
+.kick { font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--acid); }
+h1 { font: 400 clamp(44px, 9vw, 84px)/.92 Anton, Impact, sans-serif; text-transform: uppercase; margin: 14px 0 16px; }
+h1 span { color: var(--acid); }
+.hero p { max-width: 560px; color: rgba(243,241,234,.78); }
+.hero img { display: block; width: 100%; margin-top: 30px; border-radius: 10px; }
+.hero small { display: block; margin-top: 10px; color: rgba(243,241,234,.5); font-size: 13px; }
+main { padding: 44px 24px 80px; }
+h2 { font: 400 30px/1 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 46px 0 14px; }
+h2:first-child { margin-top: 0; }
+p + p { margin-top: 10px; }
+ul, ol { margin: 8px 0 0 22px; } li { margin: 6px 0; }
+.step { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 20px; margin-top: 14px; }
+.step .n { font: 400 15px/1 Anton, Impact, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.step h3 { font-size: 20px; line-height: 1.25; margin: 6px 0 8px; }
+.prompt { position: relative; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 18px 18px 54px; margin-top: 14px; font: 500 16px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.prompt button { position: absolute; left: 18px; bottom: 14px; background: var(--acid); color: var(--ink); border: 0; border-radius: 999px; padding: 8px 16px; font: 600 14px/1 inherit; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 16px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+tr:last-child td { border-bottom: 0; }
+.note { border-left: 4px solid var(--ink); background: #fff; padding: 14px 16px; margin-top: 14px; border-radius: 0 10px 10px 0; }
+code { font: 500 .92em ui-monospace, Menlo, Consolas, monospace; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
+.step h3 a, main a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: #b9c400; }
+.tick { list-style: none; margin-left: 0; } .tick li { padding-left: 30px; position: relative; margin: 10px 0; }
+.tick li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 4px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; } .jump a { color: var(--ink); background: var(--acid); text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px; }
+.jump a.ghost { background: transparent; color: var(--paper); border: 1px solid rgba(243,241,234,.4); }
+footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px; color: var(--dim); font-size: 14px; }
+.what { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--acid); border-radius: 0 10px 10px 0; padding: 12px 16px; margin-top: 12px; font-size: 16px; }
+.what b:first-child { display: block; font: 600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+.step ol li, .step ul li { margin: 9px 0; }
+.big { font-size: 19px; }
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="kick">Gym Wrapped</div>
+  <h1>Your members' year, <span>as a film</span></h1>
+  <p>You know how Spotify shows you your year in music? This does that for your gym. Each member gets their own little film on their phone: how many times they came, their favourite class, their coach, and a picture to share on Instagram.</p>
+  <p style="margin-top:10px">This page tells you how to make it for your gym. You don't need to be good with computers. A helper called Claude does the hard bits.</p>
+  <div class="jump"><a href="#ready">Start here</a><a class="ghost" href="#steps">Skip to the three steps</a></div>
+  <img src="sample-film.jpg" alt="Nine screens from a sample film">
+  <small>What a member sees. This one is a pretend member at a pretend gym.</small>
+</div></div>
+<main><div class="wrap">
+
+<h2>The short version</h2>
+<p class="big">You get four things ready. Then you do three steps. Claude does everything else and asks you questions as it goes.</p>
+<p>It takes about two hours the first time. You can stop and come back whenever you like.</p>
+
+<h2 id="ready">First, get four things ready</h2>
+
+<div class="step"><div class="n">Thing 1</div>
+  <h3>Claude, on your computer</h3>
+  <div class="what"><b>What is it?</b>Claude is a helper you type to, like texting a clever mate. It lives in an app on your computer and it can do jobs for you.</div>
+  <ol>
+    <li>On your computer, go to <a href="https://claude.com/download">claude.com/download</a>.</li>
+    <li>Press the download button. When it finishes, open it, like any other app.</li>
+    <li>Sign in. If you don't have an account, make one. It asks for your email.</li>
+    <li>You need a <b>paid plan</b>. The cheapest one, called Pro, is enough. The free one won't do this job.</li>
+  </ol>
+  <p style="margin-top:10px">Do this on a computer, not your phone.</p>
+</div>
+
+<div class="step"><div class="n">Thing 2</div>
+  <h3>Google Chrome</h3>
+  <div class="what"><b>What is it?</b>Chrome is the app with the red, yellow, green and blue circle that you use to look at websites. Claude uses it to check the films work.</div>
+  <p style="margin-top:10px">If you already have it, you're done. If not, go to <b>google.com/chrome</b>, download it and open it once.</p>
+</div>
+
+<div class="step"><div class="n">Thing 3</div>
+  <h3>Your logo and about six photos</h3>
+  <p>Find these on your computer and put them all in one place, like your Desktop, so you can grab them later:</p>
+  <ul>
+    <li>Your <b>logo</b>. A white one is best, because the film is dark.</li>
+    <li>The <b>gym floor</b>, a wide shot.</li>
+    <li>A <b>class</b> with people training.</li>
+    <li>Your <b>kit</b> close up: plates, bars, chalk.</li>
+    <li>Your <b>wall, sign or motto</b>, if you have one.</li>
+    <li>Your <b>coaches</b> together.</li>
+  </ul>
+  <p style="margin-top:10px">Tall photos (taken with the phone held upright) look best. Don't worry about sizes or file names. Claude sorts that out.</p>
+</div>
+
+<div class="step"><div class="n">Thing 4</div>
+  <h3>A way for Claude to see who came to what</h3>
+  <p>The film is made from your bookings: who turned up, when, and to which class. Claude needs to read that.</p>
+  <p style="margin-top:14px"><b>If you use TeamUp (GoTeamUp):</b> you make a key.</p>
+  <div class="what"><b>What is a key?</b>It's a long jumble of letters and numbers that TeamUp gives you. It lets Claude <b>look</b> at your bookings. It can't change anything. TeamUp calls it an "M2M token".</div>
+  <ol>
+    <li>Sign in to TeamUp on your computer, like you normally do.</li>
+    <li>Click <b>Settings</b>. Then <b>Integrations</b>. Then <b>API Integration</b>.</li>
+    <li>Make a new <b>M2M token</b>. Choose <b>read-only</b>. That means look, don't touch.</li>
+    <li>Leave that page open. You'll copy the key later, when Claude asks. Don't send the key to anyone.</li>
+  </ol>
+  <p style="margin-top:10px">Stuck? TeamUp's own help page has pictures: <a href="https://support.goteamup.com/en/articles/14819895-creating-a-machine-to-machine-m2m-token">Creating a Machine to Machine (M2M) Token</a>.</p>
+  <p style="margin-top:14px"><b>If you use something else:</b> ask your booking system for a spreadsheet of <b>every session your members attended this year</b>. Their help chat will know how. Save it on your Desktop. Claude will ask for it.</p>
+</div>
+
+<h2 id="steps">Now the three steps</h2>
+
+<div class="step"><div class="n">Step 1</div>
+  <h3>Get the kit</h3>
+  <div class="what"><b>What is the kit?</b>A folder with the film in it, ready for your gym's name and numbers to go in. Claude fetches it for you.</div>
+  <ol>
+    <li>Open the <b>Claude</b> app.</li>
+    <li>Near the top left, click the word <b>Code</b>.</li>
+    <li>If it asks you to pick a folder, pick <b>Documents</b>.</li>
+    <li>Press <b>Copy</b> on the black box below. Click in the box where you type to Claude. Paste it in (<b>Cmd + V</b> on a Mac, <b>Ctrl + V</b> on Windows). Press <b>Enter</b>.</li>
+  </ol>
+  <div class="prompt"><span id="p1">Download the Gym Wrapped kit from https://github.com/awowen10-del/gym-wrapped-kit into a new folder called gym-wrapped in my Documents folder. Then tell me when it's there.</span><button class="copy" data-for="p1">Copy</button></div>
+  <p style="margin-top:12px">Claude might ask "Can I do this?" Press <b>Allow</b>. Wait until it says the folder is there. It takes about a minute.</p>
+</div>
+
+<div class="step"><div class="n">Step 2</div>
+  <h3>Start it</h3>
+  <ol>
+    <li>Still in the <b>Code</b> part of Claude, start a <b>new chat</b> (the button says "New session").</li>
+    <li>It asks which folder to use. Choose <b>Documents</b>, then <b>gym-wrapped</b>.</li>
+    <li>Type the words in the black box below, exactly as they are, with the slash at the front. Press <b>Enter</b>.</li>
+  </ol>
+  <div class="prompt"><span id="p2">/gym-wrapped</span><button class="copy" data-for="p2">Copy</button></div>
+  <p style="margin-top:12px">Claude takes it from here. First it shows you a pretend film, so you can see what your members will get.</p>
+</div>
+
+<div class="step"><div class="n">Step 3</div>
+  <h3>Answer its questions</h3>
+  <p>Claude asks you one thing at a time. Just answer like you're texting. If you don't understand a question, say so, and it will explain. It will ask for:</p>
+  <ul>
+    <li><b>Your gym's name and town</b>, your Instagram name and your brand colour.</li>
+    <li><b>What your classes are called.</b></li>
+    <li><b>Your logo and photos.</b> It tells you which folder to drag them into.</li>
+    <li><b>Your TeamUp key</b> (or your spreadsheet). It opens a little file. You paste the key in and save. That's it.</li>
+    <li><b>Three members you know well.</b> Claude tells you how many times each one came. You check that sounds right. This is how you know the numbers are good, so don't skip it.</li>
+  </ul>
+  <p style="margin-top:12px">Whenever Claude asks "Can I do this?", read what it says and press <b>Allow</b> if you're happy.</p>
+</div>
+
+<h2>Near the end: putting the films online</h2>
+<div class="what"><b>What is Netlify?</b>The films need somewhere to live on the internet, so your members can open them. Netlify is a company that does that. It's free for this.</div>
+<p style="margin-top:14px">Claude tells you when it's time. Then you do this:</p>
+<ol>
+  <li>Go to <b>netlify.com</b> and click <b>Sign up</b>.</li>
+  <li>Choose <b>Sign up with email</b>. They send you an email. Click the link in it.</li>
+  <li>Pick the <b>Free</b> plan. If it asks for a team name, type your gym's name.</li>
+  <li>Stop there. Go back to Claude and tell it you've signed up.</li>
+  <li>Claude opens a Netlify page with a button that says <b>Authorize</b>. Press it. That lets Claude put the films up for you.</li>
+</ol>
+
+<h2>Then check it on your own phone</h2>
+<p>Claude gives you a link. Send it to yourself and open it on your phone.</p>
+<ul>
+  <li>Swipe up to move through the film, all the way to the end.</li>
+  <li>Check you can hear the sound. On an iPhone you tap "Tap for sound" first.</li>
+  <li>Press the share button at the end.</li>
+</ul>
+<p style="margin-top:10px">If a coach has a different kind of phone to you, ask them to try it too.</p>
+
+<h2>Last bit: send the links</h2>
+<p>Claude makes you a list. Each member's name has their own link next to it. You send each person their own link, the same way you normally message them. Claude does not send anything for you.</p>
+
+<h2>Questions people ask</h2>
+
+<div class="step">
+  <h3>What will my members see?</h3>
+  <p>From your bookings alone, everyone gets: how many sessions they did, their favourite classes, their usual day and time, early starts, their longest run of weeks, their coach, how they compare to everyone else, how long they've been a member, what the whole gym did together, and a picture to share.</p>
+  <p style="margin-top:10px">If you also use <b>ABC Trainerize</b>, you can add personal bests, steps, food logging and app workouts. Claude asks if you want to. Trainerize only gives the last six months of steps and food, so the film says "since June". You can skip this and still have a full film.</p>
+  <p style="margin-top:10px">Steps and food for the whole year can be done, but it's slow. Claude has to read each client's page, one at a time, while you're signed in to Trainerize. That's about 40 minutes for 150 clients, and whether that's OK with Trainerize is your call. Ask Claude about it if you want it.</p>
+</div>
+
+<div class="step">
+  <h3>What does it cost?</h3>
+  <ul>
+    <li>The kit is free.</li>
+    <li>Claude is your normal monthly plan. Nothing extra.</li>
+    <li>Netlify is free, as long as you don't put the films up again and again. You get about 20 goes a month. Claude asks before it uses one.</li>
+  </ul>
+</div>
+
+<div class="step">
+  <h3>Is my members' information safe?</h3>
+  <ul>
+    <li>Your bookings, your member list and your key stay on your computer. They don't go on the internet.</li>
+    <li>The only things that go online are a first name and training numbers. No surnames, no emails, no payments.</li>
+    <li>Each link is a random jumble, so nobody can guess someone else's.</li>
+    <li>If a member doesn't want one, tell Claude and it leaves them out.</li>
+  </ul>
+  <p style="margin-top:10px">They're your members, so it's your job to look after their information. If you're not sure they'd be happy, ask them first.</p>
+</div>
+
+<div class="step">
+  <h3>What if I get stuck?</h3>
+  <p>Tell Claude what happened, in your own words. "It says error" or "I can't find the button" is fine. It will help.</p>
+  <p style="margin-top:10px">If something looks wrong on a phone, tell Claude what kind of phone it is, and send it a screen recording if you can.</p>
+</div>
+
+<div class="step">
+  <h3>Can I stop and carry on tomorrow?</h3>
+  <p>Yes. Open Claude, click <b>Code</b>, choose the <b>gym-wrapped</b> folder, and type <code>/gym-wrapped</code> again. It carries on from where you stopped.</p>
+</div>
+
+<footer>The kit lives here: <a href="https://github.com/awowen10-del/gym-wrapped-kit">github.com/awowen10-del/gym-wrapped-kit</a></footer>
+
+</div></main>
+<script>
+document.querySelectorAll('.copy').forEach(function (b) { b.onclick = function () {
+  var el = document.getElementById(b.dataset.for), t = el.textContent;
+  var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () {});
+  else { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); done(); } catch (e) {} }
+}; });
+</script>
+</body>
+</html>
