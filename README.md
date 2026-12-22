@@ -6,6 +6,8 @@ Every member of your gym gets a private link. They swipe up and watch their own 
 
 You don't build anything. Claude does.
 
+**New to all this? Follow the plain-English guide: https://awowen10-del.github.io/gym-wrapped-kit/**
+
 ## Three steps
 
 **1. Get the kit.** Open the Claude desktop app, go to the Code tab, and paste this:

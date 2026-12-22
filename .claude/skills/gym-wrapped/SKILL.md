@@ -71,7 +71,7 @@ All are optional. Without them the film plays on a plain dark background, but it
 Ask which booking system they use.
 
 **TeamUp (goteamup.com).** They only need one thing: an M2M token.
-1. Send them to TeamUp's help guide "Creating a Machine-to-Machine (M2M) Token". They make the token in their own business dashboard.
+1. In their TeamUp business dashboard they go to Settings, then Integrations, then API Integration, and make an M2M token set to **read-only**. TeamUp's help guide with pictures: https://support.goteamup.com/en/articles/14819895-creating-a-machine-to-machine-m2m-token
 2. Copy `.env.example` to `.env` and open it for them. They paste the token after `TEAMUP_TOKEN=` and save. Ask them to type it into the file, not into the chat.
 3. Run `node scripts/goteamup.mjs`. It only reads. It takes two or three minutes and writes `data/sessions.csv` and `data/members.csv`.
 
