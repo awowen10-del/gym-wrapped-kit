@@ -46,7 +46,7 @@ code { font: 500 .92em ui-monospace, Menlo, Consolas, monospace; background: rgb
 <main><div class="wrap">
 
 <h2>How it works</h2>
-<p>You don't build anything. Claude does. Three steps: get the kit, run it, and hand over your logo, photos and booking system access when it asks.</p>
+<p>You don't build anything. Claude does. Three steps: paste one line, answer its questions, then put it online and send the links.</p>
 <p>Allow about two hours the first time. Most of that is choosing photos and checking the numbers.</p>
 
 <h2>What you need</h2>
@@ -54,6 +54,7 @@ code { font: 500 .92em ui-monospace, Menlo, Consolas, monospace; background: rgb
   <tr><th>Thing</th><th>Why</th></tr>
   <tr><td>The Claude desktop app, on a paid plan</td><td>Claude does the setting up on your computer</td></tr>
   <tr><td>Google Chrome</td><td>Used to test the film and make the share cards</td></tr>
+  <tr><td>Node</td><td>A free program that runs the kit (nodejs.org). Claude checks for it and tells you if it's missing</td></tr>
   <tr><td>Your booking system</td><td>TeamUp connects with one token. Anything else, an export of attended sessions</td></tr>
   <tr><td>Your logo and about six photos of the gym</td><td>Optional, but it looks much better with them</td></tr>
   <tr><td>A free Netlify account</td><td>Where the films live online. Claude tells you when to make it</td></tr>
@@ -62,28 +63,27 @@ code { font: 500 .92em ui-monospace, Menlo, Consolas, monospace; background: rgb
 <h2>The three steps</h2>
 
 <div class="step"><div class="n">Step 1</div>
-  <h3>Get the kit</h3>
+  <h3>Paste one line</h3>
   <p>Open the Claude desktop app, go to the Code tab, and paste this:</p>
-  <div class="prompt"><span id="p1">Download the Gym Wrapped kit from https://github.com/awowen10-del/gym-wrapped-kit into a new folder called gym-wrapped in my Documents folder. Then tell me when it's there.</span><button class="copy" data-for="p1">Copy</button></div>
-  <p style="margin-top:12px">Reading this page from inside the folder already? Then you have it. Go to step 2.</p>
+  <div class="prompt"><span id="p1">Download https://github.com/awowen10-del/gym-wrapped-kit/archive/refs/heads/main.zip and unzip it into a new folder called gym-wrapped in my Documents folder. Then read the CLAUDE.md file inside it and take me through setting up Gym Wrapped for my gym, one step at a time.</span><button class="copy" data-for="p1">Copy</button></div>
+  <p style="margin-top:12px">Reading this page from inside the folder already? Then you have the kit. Open the gym-wrapped folder in the Code tab and send <code>/gym-wrapped</code> instead.</p>
 </div>
 
 <div class="step"><div class="n">Step 2</div>
-  <h3>Run it</h3>
-  <p>In the Code tab, start a new session and choose the <b>gym-wrapped</b> folder in Documents. Then type this and send it:</p>
-  <div class="prompt"><span id="p2">/gym-wrapped</span><button class="copy" data-for="p2">Copy</button></div>
-  <p style="margin-top:12px">Claude shows you a sample film first, with made-up members, so you can see what yours will look like.</p>
-</div>
-
-<div class="step"><div class="n">Step 3</div>
-  <h3>Give it what it asks for</h3>
+  <h3>Answer its questions</h3>
+  <p>Claude shows you a sample film first, with made-up members. Then it asks for:</p>
   <ul>
     <li><b>Your gym's details.</b> Name, town, Instagram, brand colour, what your classes are called, who signs the credits.</li>
     <li><b>Your logo and photos.</b> Drop them in the <code>photos</code> folder inside gym-wrapped. Any file names. Claude picks which goes where.</li>
     <li><b>Your sessions.</b> On TeamUp, you make one read-only token in your dashboard (Settings, Integrations, API Integration) and paste it into a file Claude opens for you. On anything else, you export this year's attended sessions.</li>
     <li><b>Three members you know well.</b> Claude checks their numbers with you. Do this properly. It's the check that everything is right.</li>
   </ul>
-  <p style="margin-top:12px">Then it tests the film, puts it online, and gives you a list with every member's own link. You send the links, however you normally message members.</p>
+</div>
+
+<div class="step"><div class="n">Step 3</div>
+  <h3>Put it online and send the links</h3>
+  <p>Claude tests the film, puts it online, and gives you a list with every member's own link. You send the links, however you normally message members.</p>
+  <p style="margin-top:12px">To come back another day, open the gym-wrapped folder in the Code tab and send <code>/gym-wrapped</code>.</p>
 </div>
 
 <h2>What your members get</h2>

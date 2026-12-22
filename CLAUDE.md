@@ -6,6 +6,12 @@ This folder makes a personal "year in numbers" film for every member of a gym: a
 
 The owner is not a developer. Plain English. One step at a time.
 
+## If you have just downloaded this kit for the owner
+They pasted one line that asked you to download the kit and set it up. Carry straight on in the same chat: read the skill file above and start at its step 1. Don't ask them to start a new session or pick a folder.
+- The zip unpacks as `gym-wrapped-kit-main`. Rename it to `gym-wrapped` in their Documents folder. If `gym-wrapped` is already there, don't overwrite it: ask whether to carry on with the one they have.
+- Run every command from inside the kit folder.
+- No `git` needed. Don't install developer tools to fetch the kit.
+
 ## Rules that don't bend
 - **Member data stays on this computer.** Only `site/` ever goes online. It holds a first name and training numbers per member, behind a random code. Never upload `data/`, `private/`, `photos/` or `.env`. Never paste member data into a web search or any outside service.
 - **Keys and tokens go in `.env`, typed in by the owner.** Never in a script, never in chat, never online.

@@ -30,7 +30,10 @@ If `settings.json` still says "Example Strength Club", this is a first run: star
 ## The steps
 
 ### 1. Check the computer
-Needs Node 18 or newer (`node -v`) and Google Chrome. If Node is missing, tell the owner in one line how to install it from nodejs.org and wait. Then run `npm install` in the kit folder.
+Do this before anything else, and tell the owner what you're checking in one line.
+- **Node** (`node -v`, needs 18 or newer). It's the free program that runs the kit. If it's missing, don't try to install it yourself. Send them to **nodejs.org**, tell them to press the download button, open the file it downloads, and keep pressing Continue (it may ask for their computer password). Then they must **quit Claude completely and open it again**, or Claude won't see Node. When they're back they open the `gym-wrapped` folder in the Code tab and type `/gym-wrapped`. Tell them that before they quit.
+- **Google Chrome.** If it's missing, send them to google.com/chrome.
+- Then run `npm install` in the kit folder. Tell them it's fetching one small tool and takes under a minute.
 
 ### 2. Show them the sample first
 Run `npm run sample`, then start the preview (`npm run preview`) and open `http://localhost:8787/<code>` using any file name in `site/w/` (not `gym.json`) as the code. Let them swipe through it. It uses made-up members. Tell them the sample shows every scene, including steps, food and personal bests, and that those three only appear in their own films if they do the optional step 6. Everything else comes from their booking system alone.

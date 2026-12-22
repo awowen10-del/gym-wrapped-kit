@@ -10,21 +10,17 @@ You don't build anything. Claude does.
 
 ## Three steps
 
-**1. Get the kit.** Open the Claude desktop app, go to the Code tab, and paste this:
+**1. Paste one line.** Open the Claude desktop app, go to the Code tab, and paste this:
 
 ```text
-Download the Gym Wrapped kit from https://github.com/awowen10-del/gym-wrapped-kit into a new folder called gym-wrapped in my Documents folder. Then tell me when it's there.
+Download https://github.com/awowen10-del/gym-wrapped-kit/archive/refs/heads/main.zip and unzip it into a new folder called gym-wrapped in my Documents folder. Then read the CLAUDE.md file inside it and take me through setting up Gym Wrapped for my gym, one step at a time.
 ```
 
-**2. Run it.** Start a new session in the Code tab, choose the `gym-wrapped` folder, and send:
+**2. Answer its questions.** Claude asks one thing at a time: your gym's details, your logo and photos, and your sessions. On TeamUp that's one read-only token from your dashboard. On anything else, an export of this year's attended sessions.
 
-```text
-/gym-wrapped
-```
+**3. Put it online and send the links.** Claude checks the numbers with you, tests the film, puts it online on your own free Netlify account, and gives you a list with every member's own link. You send the links.
 
-**3. Give it what it asks for.** Your gym's details, your logo and photos (drop them in the `photos` folder), and your sessions. On TeamUp that's one token from your dashboard. On anything else, an export of this year's attended sessions.
-
-Claude checks the numbers with you, tests the film, puts it online on your own free Netlify account, and gives you a list with every member's own link. You send the links.
+To come back another day, open the `gym-wrapped` folder in the Code tab and send `/gym-wrapped`.
 
 Open `START-HERE.html` in the folder for the full guide.
 
@@ -42,6 +38,7 @@ Steps and food for the whole year can be done too, but not automatically. Claude
 
 - The Claude desktop app, on a paid plan
 - Google Chrome
+- Node, a free program that runs the kit (nodejs.org). Claude checks for it and tells you if it's missing
 - Your logo and about six photos of the gym (optional, but it looks much better with them)
 - A free Netlify account. Claude tells you when to make it
 
