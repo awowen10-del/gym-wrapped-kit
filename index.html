@@ -45,6 +45,18 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 .what b:first-child { display: block; font: 600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
 .step ol li, .step ul li { margin: 9px 0; }
 .big { font-size: 19px; }
+.extra { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 26px 22px 24px; margin-top: 14px; }
+.extra .n { font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--acid); }
+.extra h3 { font: 400 30px/1.02 Anton, Impact, sans-serif; text-transform: uppercase; margin: 10px 0 10px; }
+.extra h4 { font-size: 19px; margin: 26px 0 6px; } .extra h4 span { color: var(--acid); }
+.extra p, .extra li { color: rgba(243,241,234,.86); } .extra b { color: var(--paper); }
+.extra .what { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); border-left-color: var(--acid); color: var(--paper); }
+.extra .what b:first-child { color: rgba(243,241,234,.6); }
+.extra .prompt { background: var(--paper); color: var(--ink); }
+.extra .prompt button { background: var(--ink); color: var(--paper); }
+.extra a { color: var(--paper); }
+.extra ol li, .extra ul li { margin: 9px 0; }
+.extra hr { border: 0; border-top: 1px solid rgba(255,255,255,.16); margin: 26px 0 0; }
 </style>
 </head>
 <body>
@@ -53,7 +65,7 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
   <h1>Your members' year, <span>as a film</span></h1>
   <p>You know how Spotify shows you your year in music? This does that for your gym. Each member gets their own little film on their phone: how many times they came, their favourite class, their coach, and a picture to share on Instagram.</p>
   <p style="margin-top:10px">This page tells you how to make it for your gym. You don't need to be good with computers. A helper called Claude does the hard bits.</p>
-  <div class="jump"><a href="#ready">Start here</a><a class="ghost" href="#steps">Skip to the three steps</a></div>
+  <div class="jump"><a href="#ready">Start here</a><a class="ghost" href="#steps">Skip to the three steps</a><a class="ghost" href="#trainerize">Use Trainerize?</a></div>
   <img src="sample-film.jpg" alt="Nine screens from a sample film">
   <small>What a member sees. This one is a pretend member at a pretend gym.</small>
 </div></div>
@@ -153,6 +165,42 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
   <p style="margin-top:12px">Whenever Claude asks "Can I do this?", read what it says and press <b>Allow</b> if you're happy.</p>
 </div>
 
+<div class="extra" id="trainerize"><div class="n">Only if you use ABC Trainerize</div>
+  <h3>Add steps and food logging to every film</h3>
+  <p>Don't use Trainerize? Skip this dark box. Your film is complete without it.</p>
+  <div class="what"><b>What does this add?</b>Two more scenes in each member's film: how many steps they took this year, and how many days they logged their food. Members love the steps one.</div>
+  <p style="margin-top:14px">Trainerize has an official way to hand these numbers over. It's called an <b>API key</b>. Most gyms can't easily get one. You need their top plans, you have to email them, and you have to sign an agreement. So there are two ways to do this. Most of you will want the first.</p>
+
+  <h4><span>Way 1.</span> Let Claude read it off the Trainerize website</h4>
+  <p>Works on any Trainerize plan. Nothing to ask for.</p>
+  <div class="what"><b>What happens?</b>You sign in to Trainerize like you always do. Claude then opens each client's Steps page and Food page, one after another, and writes the numbers down. It only looks. It can't change anything, and it never sees your password.</div>
+  <ol>
+    <li>Wait until Claude has finished Step 2 and checked three members with you.</li>
+    <li>Press <b>Copy</b> on the box below. Paste it into the same chat. Press <b>Enter</b>.</li>
+    <li>Claude opens Trainerize in its own little browser. <b>You</b> sign in.</li>
+    <li>Claude asks you to show all your clients on the Clients page. It tells you which button.</li>
+    <li>Leave it running. It takes about 40 minutes for 150 clients. Go and make a brew.</li>
+    <li>Claude checks three clients' numbers with you, then adds them to the films.</li>
+  </ol>
+  <div class="prompt"><span id="p2">I use ABC Trainerize. Add my clients' steps and food logging for the whole year to the films by reading them from the Trainerize website (the browser way in step 7 of the gym-wrapped skill). Open Trainerize in your browser and let me sign in myself. Only read. Never change anything. Go slowly. Check three clients' numbers with me before you add them.</span><button class="copy" data-for="p2">Copy</button></div>
+  <ul style="margin-top:16px">
+    <li><b>It can't do personal bests.</b> The website only shows each client's all-time total, not this year's. For those you need Way 2.</li>
+    <li><b>It's your call.</b> Trainerize doesn't offer this as a feature and hasn't said it's OK. Claude only reads your own clients' pages, a few at a time, so it doesn't strain their site. But it's your account.</li>
+    <li><b>Do it in December or early January.</b> Trainerize's steps graph only goes back 12 months.</li>
+  </ul>
+  <hr>
+  <h4><span>Way 2.</span> Ask Trainerize for an API key</h4>
+  <p>This is the one that adds <b>personal bests</b>.</p>
+  <ol>
+    <li>Check your plan. You need Trainerize's <b>Studio</b> or <b>Enterprise</b> plan, or their paid <b>FitMetrics</b> add-on.</li>
+    <li>Email <b>help@trainerize.com</b>. Say: "Please can I have API access for my account?"</li>
+    <li>They send you an agreement. Sign it and send it back.</li>
+    <li>They email you two things: a <b>Group ID</b> and a <b>token</b>. This can take a week or more.</li>
+    <li>Tell Claude: "I have a Trainerize API key." It opens a little file for you to paste them into.</li>
+  </ol>
+  <p style="margin-top:12px">The key gives personal bests for the whole year. But it only gives the last six months of steps and food, so the film says "since June". You can do both ways: the key for personal bests, the website for the full year of steps and food.</p>
+</div>
+
 <div class="step"><div class="n">Step 3</div>
   <h3>Put the films online</h3>
   <div class="what"><b>What is Netlify?</b>The films need somewhere to live on the internet, so your members can open them. Netlify is a company that does that. It's free for this.</div>
@@ -183,8 +231,7 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px;
 <div class="step">
   <h3>What will my members see?</h3>
   <p>From your bookings alone, everyone gets: how many sessions they did, their favourite classes, their usual day and time, early starts, their longest run of weeks, their coach, how they compare to everyone else, how long they've been a member, what the whole gym did together, and a picture to share.</p>
-  <p style="margin-top:10px">If you also use <b>ABC Trainerize</b>, you can add personal bests, steps, food logging and app workouts. Claude asks if you want to. Trainerize only gives the last six months of steps and food, so the film says "since June". You can skip this and still have a full film.</p>
-  <p style="margin-top:10px">Steps and food for the whole year can be done, but it's slow. Claude has to read each client's page, one at a time, while you're signed in to Trainerize. That's about 40 minutes for 150 clients, and whether that's OK with Trainerize is your call. Ask Claude about it if you want it.</p>
+  <p style="margin-top:10px">If you also use <b>ABC Trainerize</b>, you can add steps and food logging (and personal bests, if Trainerize gives you a key). See the <a href="#trainerize">dark Trainerize box</a> above.</p>
 </div>
 
 <div class="step">
